@@ -72,9 +72,24 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           rm -f spielplan.txt
 
+      # Die Meldung des Abrufs gehoert in die Zusammenfassung, gerade wenn er scheitert: sie
+      # nennt die Partien ohne xG samt Vorlage fuer data/xg_nachtrag.json (wie ergebnisse.yml).
       - name: Ergebnisse, xG und Schlussquoten
         run: |
-          npm run refresh
+          set +e
+          npm run refresh > bericht.txt 2>&1
+          status=$?
+          cat bericht.txt
+          {
+            echo "### Ergebnisse"
+            echo ""
+            echo '```'
+            cat bericht.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f bericht.txt
+          if [ $status -ne 0 ]; then exit $status; fi
+          set -e
           npm run refresh-market
 
       - name: Committen
@@ -92,10 +107,23 @@ jobs:
             git push
           fi
 
+      # Ist ein Schritt oben gescheitert, steht data/ halb geschrieben auf der Platte (etwa
+      # Ergebnisse ohne ihr xG). Committet wird das nicht; zurueckgesetzt, damit Abrechnung
+      # und Pruefungen darunter den Stand im Repo sehen.
+      - name: Halben Stand verwerfen
+        if: ${{ failure() }}
+        run: git checkout -- data/
+
+      # Ab hier laeuft jeder Schritt auch nach einem gescheiterten Abruf (!cancelled statt der
+      # Voreinstellung success). Vom 02. bis 09.12.2026 scheiterte jeder Abruf am fehlenden
+      # xG, und mit ihm fielen Abrechnung, Log-Pruefung, Taktgeber-Pruefung und npm test aus:
+      # die Ueberwachung war eine Woche lang blind, ohne dass etwas davon rot wurde.
+
       # Nach dem Commit, damit die Auswertung die eben geholten Quoten schon sieht.
       # continue-on-error: vor dem ersten protokollierten Spieltag hat forward-eval nichts
       # auszuwerten, und das ist kein Fehlschlag des Laufs.
       - name: Abrechnen
+        if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
           npm run forward-eval | tee auswertung.txt
@@ -113,6 +141,7 @@ jobs:
       # Zeitplan in spielkontext.yml diesen Tag nicht ab, faellt der Spieltag durch -- hier
       # steht es eine Woche vorher im Bericht statt hinterher gar nicht.
       - name: Naechstes Recherchefenster
+        if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
           npm run research-due -- --preflight | tee vorschau.txt
@@ -135,6 +164,7 @@ jobs:
       # Logzeilen aus.
       - name: Vorwaertstest vollstaendig?
         id: logpruefung
+        if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
           # set +e wie in ergebnisse.yml: sonst bricht bash beim Fehlschlag sofort ab, und die
@@ -161,6 +191,7 @@ jobs:
       # continue-on-error wie oben; rot wird der Lauf ueber den letzten Schritt.
       - name: Taktgeber lebendig?
         id: taktgeber
+        if: ${{ !cancelled() }}
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -191,6 +222,7 @@ jobs:
       # rot, und zwar Wochen bevor der betroffene Spieltag ansteht. Das ist der Grund, aus
       # dem das Stundenfenster eng bleiben darf: eine Luecke meldet sich, statt zu warten.
       - name: Zeitplan gegen den Spielplan pruefen
+        if: ${{ !cancelled() }}
         run: npm test
 
       - name: Luecken im Vorwaertstest melden

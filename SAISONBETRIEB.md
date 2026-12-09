@@ -114,14 +114,53 @@ npm run forward-eval
 ```
 
 `refresh` holt Ergebnisse (OpenLigaDB) und xG (Understat), `refresh-market` die
-Buchmacher-Schlussquoten von football-data. Fehlt Understat ein Spiel, das schon in den
-Ergebnissen steht, kommt es aus FotMob (Ausgabezeile „kamen aus FotMob“). Kennt auch
-FotMob es nicht, **bricht `refresh` ab**, und die Meldung nennt die Teams. Das ist Absicht:
-die eingefrorene Formkurve zöge sonst Spiele der Vorsaison ins Fenster (VERBESSERUNGEN.md,
-Punkt 2). Im Workflow wird dann nichts committet. Lokal liegt danach ein halber Stand in
-`data/`, den nicht committen, sondern den Lauf später wiederholen. Die kommen ein bis drei Tage nach dem Spieltag —
-zu früh abgerufen fehlen sie noch. `forward-eval` rechnet ab: Spielkontext gegen Basismodell,
-beide gegen den Buchmacher.
+Buchmacher-Schlussquoten von football-data. Die kommen ein bis drei Tage nach dem Spieltag —
+zu früh abgerufen fehlen sie noch. `forward-eval` rechnet ab: Spielkontext gegen
+Basismodell, beide gegen den Buchmacher.
+
+Fehlt dem xG-Feed ein Spiel, das schon in den Ergebnissen steht (Understat hängt nach
+Abpfiff hinterher oder antwortet gar nicht), füllt `refresh` genau dieses Spiel auf: zuerst
+aus `data/xg_nachtrag.json` (von Hand, nächster Abschnitt), danach aus FotMob. Bleibt dann
+noch eine Lücke, **bricht `refresh` ab**. Die Meldung nennt die Partien und liefert fertige
+Zeilen für die Nachtragsdatei. Das ist Absicht: die eingefrorene Formkurve zöge sonst
+Spiele der Vorsaison ins Fenster (VERBESSERUNGEN.md, Punkt 2). Im Workflow wird dann nichts
+committet. Lokal liegt danach ein halber Stand in `data/`; den nicht committen, sondern den
+Lauf später wiederholen.
+
+### xG von Hand nachtragen
+
+Seit Dezember 2026 der Normalfall. Understat zeigt seit Anfang November eine Wartungsseite,
+und FotMob beantwortet seine Daten-API seit Ende November nur noch mit signierter
+Kopfzeile (401). Die Signatur wird nicht nachgebaut. Solange das so bleibt, wird nach jedem
+Spieltag der Ergebnislauf **rot**, mit der Meldung „xG fehlt für N Partie(n)“. Das ist kein
+Defekt, sondern die Aufforderung nachzutragen:
+
+1. Im roten Lauf („Ergebnisse“ oder „Nachbereitung“) die Zusammenfassung öffnen. Unter
+   „Ergebnisse“ stehen die fehlenden Partien und die Zeilen zum Einfügen.
+2. Je Partie die Spielseite auf fotmob.com öffnen (Bundesliga → Spiele → Spieltag) und
+   „Erwartete Tore (xG)“ ablesen: links Heim, rechts Gast.
+3. `data/xg_nachtrag.json` bearbeiten, am einfachsten über den Admin-Bereich („An die Daten
+   kommen“, Link in den GitHub-Editor). Die Zeilen unter `"eintraege"` einfügen, `null`
+   durch die Zahlen ersetzen (Dezimalpunkt, keine Anführungszeichen), unter `quelle` die
+   Adresse der Spielseite. Committen.
+4. Der Commit startet `ergebnisse.yml` sofort. Wird der Lauf grün, sind Ergebnisse und xG im
+   Repo. Ein Tippfehler (Komma statt Punkt, vertauschtes Heim und Gast, unbekannter Name)
+   macht ihn rot, und die Meldung nennt Eintrag und Feld.
+
+Neun Partien sind etwa zehn Minuten. Am besten vor dem Basis-Log des nächsten Spieltags
+eintragen (48 Stunden vor seinem ersten Anpfiff, bei einem Freitagsspiel also
+Donnerstagmorgen). Spätestens vor dessen Recherche: die Zeilen, die sie nachträgt, rechnen
+beide Varianten mit dem dann aktuellen Stand neu.
+
+Die Werte landen in `xg_bundesliga.json` mit `source: "nachtrag"`, nur für Partien, die dort
+fehlen. Antwortet Understat wieder, ersetzt der nächste Abruf die ganze Saison, und die
+Nachträge sind von selbst weg; die Datei kann stehen bleiben. Es sind dieselben Opta-Werte
+wie bei den FotMob-Lückenfüllern der Spieltage 9 bis 11, im Mittel rund 6 % niedriger als
+Understat (70 gemeinsame Spiele, [fotmobXg.ts](src/data/fotmobXg.ts)).
+
+Ist Understat bis zum Ende der Winterpause nicht zurück, eine dauerhafte Quelle suchen,
+statt weiter von Hand nachzutragen. Dann geht es nicht mehr um eine Überbrückung, sondern
+um die ganze Rückrunde.
 
 ---
 
@@ -135,7 +174,7 @@ Workflows an, statt selbst zu schreiben.
 | Workflow | Wann | Was |
 |---|---|---|
 | `spielkontext.yml` | **vom externen Taktgeber** alle 15 min, 08–18 UTC (siehe „Taktgeber“); dazu GitHubs eigener Zeitplan zu :07/:22/:37/:52 als unzuverlässige zweite Chance | prüft die Fälligkeit; im Fenster `refresh-llm`; ab 48 h vor Anpfiff oder im Fenster `forward-log`; bei jedem Tick `kickoff-snapshot` |
-| `ergebnisse.yml` | alle 30 min, 15–22 UTC, Di/Mi/Fr/Sa/So | `refresh` — Ergebnisse und xG; danach `forward-log-check` (Alarm) |
+| `ergebnisse.yml` | alle 30 min, 15–22 UTC, Di/Mi/Fr/Sa/So; dazu sofort bei jedem Push auf `data/xg_nachtrag.json` | `refresh` — Ergebnisse und xG; danach `forward-log-check` (Alarm) |
 | `nachbereitung.yml` | Mo + Di + Do, 07:00 UTC | `fetch-fixtures`, `refresh`, `refresh-market`, `forward-eval`, `forward-log-check`, `taktgeber-check`, Vorschau aufs nächste Fenster |
 
 **Der Alarm.** `npm run forward-log-check` wird rot, sobald eine angepfiffene Partie keine
@@ -145,6 +184,13 @@ Spielabend läuft sie in `ergebnisse.yml`: fällt der Freitag aus, meldet es sic
 Freitag, und Samstag und Sonntag sind über „Spielkontext" von Hand zu retten. Eine Lücke,
 die sich nicht mehr beheben lässt, wird mit Grund in `KNOWN_GAPS`
 (`src/eval/forwardLogRules.ts`) eingetragen — derzeit Spieltag 3.
+
+Seit dem 09.12.2026 laufen die Prüfungen auch dann, wenn der Abruf davor scheitert. Vorher
+fielen sie mit ihm aus: vom 02. bis 09.12. scheiterte jeder Abruf am fehlenden xG, und mit
+ihm liefen in beiden Workflows weder der Alarm noch `forward-eval`, `taktgeber-check` und
+`npm test`. Rot waren die Läufe zwar, aber nur wegen des Abrufs; ein Ausfall von Recherche
+oder Taktgeber wäre darin untergegangen. Ein gescheiterter Abruf wird jetzt verworfen
+(`git checkout -- data/`), und die Prüfungen sehen den Stand im Repo.
 
 Seit dem 18.11.2026 prüft derselbe Alarm auch, ob ein angepfiffener Spieltag **überhaupt
 recherchiert** wurde, also ob mindestens eine Zeile einen Spielkontext trägt. Vorher fiel
@@ -588,6 +634,16 @@ bedeutungslos, und sie sehen trotzdem unauffällig aus.
    Ab jetzt steht der Grund im Klartext im Cache, samt der Namen, die das **Modell** benutzt
    hat. Steht dort „SC Freiburg" statt „Freiburg", ist die Sache in einer Zeile erledigt.
    Nicht vorher am Prompt drehen — erst den nächsten Refresh abwarten und lesen.
+
+   **Stand 09.12.2026: repariert.** Genau dieser Fall, nur häufiger als gedacht: an den
+   Spieltagen 4, 10 und 12 gingen neun Partien mit zusammen 72 Fakten verloren, weil das
+   Modell offizielle Vereinsnamen schrieb („Eintracht Frankfurt“, „SV Werder Bremen“, „SC
+   Paderborn“). Der Alarm blieb grün, weil er nur eine Partie mit Kontext je Spieltag
+   verlangt. Die Zuordnung läuft jetzt über eine Namensliste
+   ([teamAliases.ts](src/data/teamAliases.ts)), und alle neun Antworten fänden damit ihre
+   Partie. Prompt, Faktenzuordnung und Hash bleiben unverändert (siehe „Vorgefallen“ unten).
+   Eine Antwort mit vertauschtem Heim und Gast wird bewusst nicht zugeordnet, auch nicht über
+   die Position: ihre Heimfaktoren gehörten sonst der Gastmannschaft.
 4. **Verteilung von `certainty`** — offen seit dem Umbau vom 01.09.2026: im ersten
    verifizierten Lauf kamen 35 von 37 Faktoren als `reported` zurück, und `reported` dämpft
    in [factMapping.ts](src/llm/factMapping.ts) mit 0,25. Die Sicherheitsachse wirkt damit
@@ -852,6 +908,27 @@ Kein Fehler, sondern eine bewusste Ausnahme vom Freeze, auf Wunsch des Betreiber
 
 **Im Log stehen ab da zwei Gruppen.** `forward-eval` wertet sie getrennt aus, wie nach jedem
 Schnitt. Nicht `--pool` benutzen.
+
+### Vorgefallen: xG-Ausfall und Namenszuordnung, repariert am 09.12.2026
+
+Zwei Fehler im Datenweg, beide ohne Änderung am Hash. Das ist hier richtig und keine
+Lücke im Verfahren: Zahl, Prompt, Modell und Faktenzuordnung bleiben, wie sie sind.
+
+**xG.** Vom 02.12. an scheiterte jeder Ergebnislauf. Understat war in Wartung, und der
+FotMob-Rückfall rief vor jeder Prüfung die ganze Liga ab, was seit Ende November mit 401
+endet. Spieltag 12 kam deshalb nicht ins Repo. Jetzt fragt der Lauf FotMob nur noch, wenn
+nach der Nachtragsdatei wirklich etwas fehlt („xG von Hand nachtragen“ oben). Spieltag 12
+ist mit abgelesenen Opta-Werten nachgetragen, bevor das Basismodell von Spieltag 13
+protokolliert wird.
+
+**Namen.** Siehe Punkt 3b unter „Beobachten“. Ab Spieltag 13 bekommen damit mehr Partien
+Spielkontext. Wie ein Kontext in Torerwartung umgerechnet wird, bleibt gleich, und für
+jede Partie stehen weiter beide Varianten im Log. Der gepaarte Vergleich bleibt deshalb
+gültig, er wird nur breiter. Die neun verlorenen Partien sind nicht nachzuholen: ihr
+Anpfiff ist vorbei, und ihre Zeilen tragen zum Vergleich nichts bei.
+
+**Warum Reparatur und kein Tuning:** beide Begründungen kommen ohne ein Ergebnis dieser
+Saison aus. Verloren gingen Daten, nicht Treffer.
 
 ## Am Saisonende
 

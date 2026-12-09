@@ -9,12 +9,21 @@
 # der letzte Anpfiff eines Bundesliga-Spieltags liegt bei 19:30 deutscher Zeit, abgepfiffen
 # ist gegen 21:20, also 19:20 UTC im Sommer. Wer eine Stunde spaeter noch Ergebnisse
 # erwartet, bekommt sie hier -- und in der Praxis frueher.
+#
+# Zusaetzlich bei jedem Push, der data/xg_nachtrag.json aendert: wer dort xG von Hand
+# eintraegt (SAISONBETRIEB.md, "xG von Hand nachtragen"), will die Ergebnisse gleich im Repo
+# sehen und nicht erst am naechsten Spielabend. Der Commit dieses Laufs loest keinen weiteren
+# aus -- Pushes mit dem GITHUB_TOKEN starten keine Workflows, und die Datei fasst er nicht an.
 
 name: Ergebnisse
 
 on:
   schedule:
     - cron: "*/30 15-22 * * 2,3,5,6,0"
+  push:
+    branches: [main]
+    paths:
+      - data/xg_nachtrag.json
   workflow_dispatch:
     inputs:
       grund:
@@ -30,7 +39,7 @@ concurrency:
   group: tippki-daten
   cancel-in-progress: false
 
-# bash mit pipefail, damit `npm run refresh | tee` einen Abbruch nicht gruen faerbt und
+# bash mit pipefail: ein Abbruch mitten in einer Pipe muss den Schritt rot faerben, damit
 # halbe Daten nicht committet werden (Begruendung in nachbereitung.yml).
 defaults:
   run:
@@ -59,9 +68,16 @@ jobs:
         continue-on-error: true
         run: npm run fetch-fixtures
 
+      # set +e wie bei der Pruefung unten: bricht der Abruf ab, gehoert seine Meldung erst
+      # recht in die Zusammenfassung. Sie nennt die Partien ohne xG samt Vorlage fuer
+      # data/xg_nachtrag.json. Bis zum 09.12.2026 endete der Schritt in diesem Fall schon an
+      # `| tee`, und die Meldung stand nur im Rohlog.
       - name: Ergebnisse und xG holen
         run: |
-          npm run refresh | tee bericht.txt
+          set +e
+          npm run refresh > bericht.txt 2>&1
+          status=$?
+          cat bericht.txt
           {
             echo "### Ergebnisse"
             echo ""
@@ -70,10 +86,11 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           rm -f bericht.txt
+          exit $status
 
       - name: Committen
         env:
-          GRUND: ${{ inputs.grund || 'planmaessig' }}
+          GRUND: ${{ inputs.grund || (github.event_name == 'push' && 'xG nachgetragen') || 'planmaessig' }}
         run: |
           git config user.name "tippki-automat"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -92,12 +109,24 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
 
+      # Ist der Abruf gescheitert, stehen CSV und xG halb geschrieben auf der Platte: die
+      # Ergebnisse sind drin, ihr xG nicht. Committet wird das nicht (Committen ist oben
+      # uebersprungen); zurueckgesetzt, damit die Pruefung darunter den Stand im Repo prueft.
+      - name: Halben Stand verwerfen
+        if: ${{ failure() }}
+        run: git checkout -- data/
+
       # Der Alarm fuer das, was kein Zeitplan-Test sehen kann: ob GitHub die Recherche-Ticks
       # auch wirklich ausgefuehrt hat. Steht fuer eine angepfiffene Partie keine Logzeile
       # da, wird dieser Lauf rot. Hier, weil der Workflow am Spielabend laeuft -- ein Ausfall
       # am Freitag meldet sich damit noch am Freitag, solange Samstag und Sonntag zu retten
       # sind. Ohne continue-on-error und als letzter Schritt: committet ist vorher.
+      #
+      # Auch nach einem gescheiterten Abruf (!cancelled statt der Voreinstellung success):
+      # vom 02. bis 09.12.2026 scheiterte jeder Abruf am fehlenden xG, und dieser Alarm lief
+      # die ganze Zeit nicht mit.
       - name: Vorwaertstest vollstaendig?
+        if: ${{ !cancelled() }}
         run: |
           # Ohne set +e braeche die Standard-Shell (bash -eo pipefail) beim Fehlschlag sofort
           # ab, und die Zusammenfassung darunter bliebe leer -- ausgerechnet im Alarmfall.

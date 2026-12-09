@@ -509,6 +509,15 @@ derzeit im Wartungsmodus ist. Er nutzt denselben Lückenfüller wie der getestet
 `configHash` unverändert, die Formkurve unverändert. Offen bleibt nur der eingefrorene Rest
 von Punkt 2.
 
+**Nachtrag 09.12.2026.** Seit Ende November verlangt die FotMob-API eine Signatur (401).
+Weil der Rückfall vor jeder Prüfung die ganze Liga abrief, scheiterte damit jeder Lauf,
+auch einer ohne Lücke. Seitdem werden Lücken je Partie bestimmt (`missingXgMatches` in
+`src/data/xgNachtrag.ts`) und zuerst aus `data/xg_nachtrag.json` gefüllt, von Hand
+eingetragen. FotMob wird nur noch gefragt, wenn danach etwas fehlt. Das Feld heißt jetzt
+`xgFilled` (`nachtrag`, `fotmob`) statt `xgLagFilled`. Abgebrochen wird wie bisher, nur
+nennt die Meldung jetzt die Partien und liefert die Zeilen für die Datei. Ablauf in
+SAISONBETRIEB.md, „xG von Hand nachtragen“.
+
 ### 4 und 8 (Stufe 1). Hash-Anker: der Hash sieht mehr, ohne dass das Log geschnitten wird
 
 Der Hash sah drei Dinge nicht, die die Vorhersage verändern: `EXTRACTION_BLOCK_SIZE` und

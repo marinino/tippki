@@ -32,8 +32,14 @@ export const DATA_FILES: readonly DataFile[] = [
   },
   {
     name: "xg_bundesliga.json",
-    beschreibung: "xG je Partie (Understat), alle Saisons.",
+    beschreibung: "xG je Partie, alle Saisons. Understat; Luecken aus FotMob oder von Hand.",
     gepflegt: true,
+  },
+  {
+    name: "xg_nachtrag.json",
+    beschreibung:
+      "xG von Hand, fuer Partien, die weder Understat noch FotMob liefern. Fuellt nur Luecken; null = noch offen.",
+    gepflegt: false,
   },
   {
     name: "llm_context_cache.json",

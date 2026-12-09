@@ -45,6 +45,7 @@ import {
   type LlmMatchContext,
 } from "./matchContext";
 import { estimateCostUsd, resolveModelProfile, type ModelProfile } from "./modelProfile";
+import { isSameTeam, namesOtherTeam } from "../data/teamAliases";
 
 // Der Recherchebericht ist Fliesstext ueber achtzehn Mannschaften.
 const RESEARCH_MAX_TOKENS = 16000;
@@ -441,6 +442,17 @@ function harvest(
 // falschen Mannschaft zuordnen. Deshalb erst ueber die Namen, und nur wo das eindeutig
 // scheitert, ueber die Position -- und ein Eintrag, der sich nicht zuordnen laesst, wird
 // verworfen statt geraten.
+//
+// Die Namen laufen seit dem 09.12.2026 ueber isSameTeam (src/data/teamAliases.ts).
+// Vorher zaehlte nur die exakte Schreibweise, und das Modell nennt oft die offiziellen
+// Vereinsnamen ("Eintracht Frankfurt", "SV Werder Bremen"): an den Spieltagen 4, 10 und 12
+// gingen so neun fertig recherchierte Partien verloren. Am Prompt und an factMapping aendert
+// das nichts, also auch nicht an Fingerabdruck und configHash.
+//
+// Heim und Gast muessen in der Reihenfolge der Partie stehen. Die Faktoren tragen
+// team: "home" | "away"; eine Antwort mit vertauschten Seiten haengte die Ausfaelle der
+// Gastmannschaft der Heimmannschaft an. Sie wird nicht zugeordnet, auch nicht ueber die
+// Position.
 // Exportiert allein zum Pruefen: die Zuordnung entscheidet, ob ein recherchierter Fakt
 // ankommt oder verschwindet, und sie lief bis jetzt ohne eine einzige Pruefung.
 export function matchToFixtures(
@@ -463,36 +475,42 @@ export function matchToFixtures(
   const result = new Map<string, { context: LlmMatchContext; sources: string[] }>();
   const unclaimed = new Set(matches);
 
-  const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-
   for (const fixture of fixtures) {
     const key = `${fixture.homeTeam}|${fixture.awayTeam}`;
     const byName = [...unclaimed].find(
-      (m) =>
-        normalize(m.homeTeam) === normalize(fixture.homeTeam) &&
-        normalize(m.awayTeam) === normalize(fixture.awayTeam)
+      (m) => isSameTeam(m.homeTeam, fixture.homeTeam) && isSameTeam(m.awayTeam, fixture.awayTeam)
     );
     if (byName) {
       unclaimed.delete(byName);
       // Nur die Quellen behalten, die in den Faktoren dieser Partie auftauchen, plus die
       // Gesamtliste als Fallback -- eine Partie ohne Befund braucht keine Quellenliste.
       const own = byName.keyFactors.map((f) => f.source).filter((s) => s.startsWith("http"));
-      result.set(key, { context: byName, sources: own.length > 0 ? [...new Set(own)] : sources });
+      result.set(key, {
+        // Teamnamen auf unsere Schreibweise ziehen, wie beim Rueckfall unten.
+        context: { ...byName, homeTeam: fixture.homeTeam, awayTeam: fixture.awayTeam },
+        sources: own.length > 0 ? [...new Set(own)] : sources,
+      });
     }
   }
 
   // Positionsbasierter Rueckfall nur fuer Partien, die per Name leer blieben, und nur
-  // solange die Restmenge eindeutig ist.
+  // solange die Restmenge eindeutig ist. Nennt die Antwort erkennbar eine andere Mannschaft
+  // als die Partie -- oder dieselben beiden mit vertauschten Seiten --, ist sie nicht
+  // verrutscht, sondern falsch, und bleibt uebrig.
   const missing = fixtures.filter((f) => !result.has(`${f.homeTeam}|${f.awayTeam}`));
   if (missing.length === 1 && unclaimed.size === 1) {
     const fixture = missing[0];
     const context = [...unclaimed][0];
-    result.set(`${fixture.homeTeam}|${fixture.awayTeam}`, {
-      // Teamnamen auf unsere Schreibweise ziehen, damit die UI konsistent bleibt.
-      context: { ...context, homeTeam: fixture.homeTeam, awayTeam: fixture.awayTeam },
-      sources,
-    });
-    unclaimed.delete(context);
+    const contradicts =
+      namesOtherTeam(context.homeTeam, fixture.homeTeam) || namesOtherTeam(context.awayTeam, fixture.awayTeam);
+    if (!contradicts) {
+      result.set(`${fixture.homeTeam}|${fixture.awayTeam}`, {
+        // Teamnamen auf unsere Schreibweise ziehen, damit die UI konsistent bleibt.
+        context: { ...context, homeTeam: fixture.homeTeam, awayTeam: fixture.awayTeam },
+        sources,
+      });
+      unclaimed.delete(context);
+    }
   }
 
   return { matched: result, unmatched: [...unclaimed] };

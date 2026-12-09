@@ -1,0 +1,14 @@
+{
+  "hinweis": "xG von Hand, solange Understat und FotMob nichts liefern. Ablauf: SAISONBETRIEB.md, 'xG von Hand nachtragen'. Je Partie homeXG und awayXG von der Spielseite ablesen (fotmob.com, 'Erwartete Tore (xG)'), Zahl mit Dezimalpunkt und ohne Anfuehrungszeichen; null = noch offen. Teamnamen wie in data/fixtures.json. Greift nur fuer Partien, die im xG-Feed fehlen; sobald Understat wieder antwortet, ersetzt es die Werte.",
+  "eintraege": [
+    {"season": "2026", "matchday": 12, "homeTeam": "Bayern Munich", "awayTeam": "Paderborn", "homeXG": 2.89, "awayXG": 2.37, "quelle": "https://www.fotmob.com/matches/paderborn-vs-bayern-munchen/2rio35#5881244"},
+    {"season": "2026", "matchday": 12, "homeTeam": "RB Leipzig", "awayTeam": "Mainz", "homeXG": 1.26, "awayXG": 2.27, "quelle": "https://www.fotmob.com/matches/mainz-05-vs-rb-leipzig/85g39yf#5881248"},
+    {"season": "2026", "matchday": 12, "homeTeam": "Leverkusen", "awayTeam": "M'gladbach", "homeXG": 4.58, "awayXG": 1.09, "quelle": "https://www.fotmob.com/matches/bayer-leverkusen-vs-borussia-monchengladbach/2o3iph#5881243"},
+    {"season": "2026", "matchday": 12, "homeTeam": "Freiburg", "awayTeam": "Hoffenheim", "homeXG": 1.98, "awayXG": 1.49, "quelle": "https://www.fotmob.com/matches/hoffenheim-vs-freiburg/29vrqi#5881247"},
+    {"season": "2026", "matchday": 12, "homeTeam": "Augsburg", "awayTeam": "FC Koln", "homeXG": 1.26, "awayXG": 1.18, "quelle": "https://www.fotmob.com/matches/augsburg-vs-1-fc-koln/2fcbl2#5881242"},
+    {"season": "2026", "matchday": 12, "homeTeam": "Union Berlin", "awayTeam": "Hamburg", "homeXG": 2.30, "awayXG": 3.50, "quelle": "https://www.fotmob.com/matches/union-berlin-vs-hamburger-sv/2nt4os#5881250"},
+    {"season": "2026", "matchday": 12, "homeTeam": "Ein Frankfurt", "awayTeam": "Werder Bremen", "homeXG": 2.34, "awayXG": 1.06, "quelle": "https://www.fotmob.com/matches/werder-bremen-vs-eintracht-frankfurt/2tyzjo#5881245"},
+    {"season": "2026", "matchday": 12, "homeTeam": "Schalke 04", "awayTeam": "Dortmund", "homeXG": 1.42, "awayXG": 2.18, "quelle": "https://www.fotmob.com/matches/borussia-dortmund-vs-schalke-04/3atoxg#5881249"},
+    {"season": "2026", "matchday": 12, "homeTeam": "Elversberg", "awayTeam": "Stuttgart", "homeXG": 4.58, "awayXG": 3.28, "quelle": "https://www.fotmob.com/matches/elversberg-vs-vfb-stuttgart/2twknr#5881246"}
+  ]
+}

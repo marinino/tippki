@@ -21,27 +21,41 @@ function flag(name: string): string | undefined {
 
 const season = flag("season") ?? deriveSeasonFromDate(new Date());
 
-const summary = await refreshSeasonData(season);
+// Die Meldung ohne Stacktrace: sie landet im Bericht des Ergebnislaufs und nennt dort die
+// fehlenden Partien samt Vorlage fuer data/xg_nachtrag.json. Ein Stacktrace darunter
+// verdeckte genau das.
+let summary: Awaited<ReturnType<typeof refreshSeasonData>>;
+try {
+  summary = await refreshSeasonData(season);
+} catch (err) {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+}
 
 console.log(
   `Saison ${summary.season}: ${summary.resultsCount} abgeschlossene Spiele, ` +
     `${summary.xgCount} davon mit xG.`
 );
 
-// Laut, nicht still: ein Lauf mit FotMob-Lueckenfuellern ist gewollt, aber kein Normalfall.
-if (summary.xgSource === "fotmob") {
+// Laut, nicht still: ein Lauf ohne Understat ist gewollt, aber kein Normalfall.
+if (summary.xgSource === "bestand") {
   console.log(
-    `xG-Quelle: FotMob als Ersatz (${summary.understatError ?? "Understat nicht erreichbar"}). ` +
-      "Bestehende Understat-Werte unveraendert, nur fehlende Spiele ergaenzt; " +
-      "der naechste Lauf mit erreichbarem Understat ersetzt sie wieder."
+    `xG: Understat nicht erreichbar (${summary.understatError ?? "ohne Angabe"}). ` +
+      "Der bisherige Feed blieb unveraendert; ergaenzt wurden nur fehlende Partien."
   );
 }
 
-// Understat hat geantwortet, aber noch nicht jedes Spiel gefuehrt. Kein Fehler, aber
-// sichtbar: die Form dieser Teams rechnet bis zum naechsten Lauf mit FotMob-Werten.
-if (summary.xgLagFilled > 0) {
+// Kein Fehler, aber sichtbar: die Form dieser Teams rechnet bis zum naechsten vollstaendigen
+// Understat-Abruf mit Ersatzwerten.
+if (summary.xgFilled.nachtrag > 0) {
   console.log(
-    `xG: ${summary.xgLagFilled} Spiel(e) fehlten bei Understat noch und kamen aus FotMob; ` +
+    `xG: ${summary.xgFilled.nachtrag} Partie(n) aus data/xg_nachtrag.json (von Hand); ` +
+      "der naechste vollstaendige Understat-Abruf ersetzt sie."
+  );
+}
+if (summary.xgFilled.fotmob > 0) {
+  console.log(
+    `xG: ${summary.xgFilled.fotmob} Partie(n) aus FotMob; ` +
       "der naechste vollstaendige Understat-Abruf ersetzt sie."
   );
 }

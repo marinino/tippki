@@ -70,12 +70,17 @@ export function usePredictions(initialMatchday?: number | null) {
     const result = await runRefresh(
       "/api/refresh",
       setResults,
-      (r) =>
-        r.dispatched
-          ? DISPATCHED
-          : `${r.resultsCount} Ergebnisse, ${r.xgCount} xG-Spiele aktualisiert` +
-            (r.xgSource === "fotmob" ? " (Understat nicht erreichbar, Luecken aus FotMob)" : "") +
-            (r.oddsCount === null ? "" : `, ${r.oddsCount} Spiele mit Buchmacher-Schlussquote`),
+      (r) => {
+        if (r.dispatched) return DISPATCHED;
+        const filled = (r.xgFilled ?? { nachtrag: 0, fotmob: 0 }) as { nachtrag: number; fotmob: number };
+        return (
+          `${r.resultsCount} Ergebnisse, ${r.xgCount} xG-Spiele aktualisiert` +
+          (r.xgSource === "bestand" ? " (Understat nicht erreichbar)" : "") +
+          (filled.nachtrag > 0 ? `, ${filled.nachtrag} xG von Hand nachgetragen` : "") +
+          (filled.fotmob > 0 ? `, ${filled.fotmob} xG aus FotMob` : "") +
+          (r.oddsCount === null ? "" : `, ${r.oddsCount} Spiele mit Buchmacher-Schlussquote`)
+        );
+      },
       "Fehler beim Aktualisieren"
     );
     // Nach einem angestossenen Lauf gibt es hier noch nichts Neues zu holen -- die Daten

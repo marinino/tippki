@@ -19,6 +19,12 @@
 // Keine Umrechnung auf Understat-Skala: das Modell fittet auf Tore, xG wirkt nur ueber
 // den Formfaktor, und ein auf 70 Spielen geschaetzter Skalenfaktor waere ein weiterer
 // Parameter, der den configHash nicht bewegt.
+//
+// Seit Ende November 2026 beantwortet die API Abrufe ohne signierte Kopfzeile mit 401
+// (x-mas-rejected: missing). Die Signatur wird hier bewusst nicht nachgebaut. Der Abruf
+// scheitert dann, und refreshResults faellt auf die Werte zurueck, die von Hand in
+// data/xg_nachtrag.json stehen (src/data/xgNachtrag.ts). Gefragt wird FotMob nur noch, wenn
+// danach wirklich etwas fehlt.
 
 import { OUR_NAME_TO_UNDERSTAT } from "./understatTeamNames";
 
@@ -31,8 +37,10 @@ export interface XgMatch {
   awayGoals: number;
   homeXG: number;
   awayXG: number;
-  // Fehlt bei Understat-Eintraegen (dem Normalfall); gesetzt nur fuer Lueckenfueller.
-  source?: "fotmob";
+  // Fehlt bei Understat-Eintraegen (dem Normalfall); gesetzt nur fuer Lueckenfueller:
+  // "fotmob" aus dem Abruf unten, "nachtrag" von Hand aus data/xg_nachtrag.json
+  // (src/data/xgNachtrag.ts).
+  source?: "fotmob" | "nachtrag";
 }
 
 const FOTMOB_BUNDESLIGA_ID = 54;

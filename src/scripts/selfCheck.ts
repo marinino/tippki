@@ -14,6 +14,14 @@ import { parse as parseCsv } from "csv-parse/sync";
 import { writeCsvMerged } from "../data/refreshResults";
 import { xgCoverageGaps, xgDuplicatePairings } from "../data/xgCoverage";
 import {
+  fillFromNachtrag,
+  missingXgMatches,
+  nachtragTemplate,
+  parseXgNachtrag,
+  readXgNachtrag,
+  unknownNachtragPairings,
+} from "../data/xgNachtrag";
+import {
   KNOWN_SNAPSHOT_GAPS,
   SNAPSHOT_EARLIEST_MINUTES,
   SNAPSHOT_LATEST_MINUTES,
@@ -120,6 +128,8 @@ import {
   toLlmAdjustment,
 } from "../llm/llmAdjustment";
 import { matchToFixtures } from "../llm/anthropicClient";
+import { isSameTeam, namesOtherTeam, resolveTeamName } from "../data/teamAliases";
+import { OPENLIGADB_TO_OUR_NAME } from "../data/openligaTeamNames";
 import {
   CERTAINTY_LEVELS,
   DIRECTIONS,
@@ -922,10 +932,9 @@ section("LLM-Antworten den Partien zuordnen", () => {
     check(() => assert.equal(unmatched.length, 0, "exakte Namen: nichts uebrig"));
   }
 
-  // Fall 2: das Modell benutzt Vereinsnamen statt unserer Kuerzel. Nichts laesst sich
-  // zuordnen -- und genau das muss als "uebrig" sichtbar werden, samt der Namen, die das
-  // Modell benutzt hat. Ohne sie ist nicht entscheidbar, ob die Recherche oder die
-  // Normalisierung das Problem ist.
+  // Fall 2: das Modell benutzt die offiziellen Vereinsnamen statt unserer Kuerzel. Bis zum
+  // 09.12.2026 ging hier nichts zusammen, und an den Spieltagen 4, 10 und 12 fielen so neun
+  // fertig recherchierte Partien aus. Seitdem laufen die Namen ueber resolveTeamName.
   {
     const answers = [
       ctx("Borussia Moenchengladbach", "SV Elversberg", 2),
@@ -933,14 +942,55 @@ section("LLM-Antworten den Partien zuordnen", () => {
       ctx("SC Paderborn 07", "SC Freiburg", 3),
     ];
     const { matched, unmatched } = matchToFixtures(answers, block, []);
-    check(() => assert.equal(matched.size, 0, "abweichende Vereinsnamen: nichts zugeordnet"));
-    check(() => assert.equal(unmatched.length, 3, "abweichende Vereinsnamen: drei uebrig"));
+    check(() => assert.equal(matched.size, 3, "offizielle Vereinsnamen: alle drei zugeordnet"));
+    check(() => assert.equal(unmatched.length, 0, "offizielle Vereinsnamen: nichts uebrig"));
     check(() =>
       assert.equal(
-        unmatched[2].homeTeam,
-        "SC Paderborn 07",
-        "die uebrig gebliebene Antwort behaelt den Namen des MODELLS"
+        matched.get("Paderborn|Freiburg")?.context.keyFactors.length,
+        3,
+        "die Faktoren landen bei der richtigen Partie"
       )
+    );
+    check(() =>
+      assert.equal(
+        matched.get("Werder Bremen|RB Leipzig")?.context.homeTeam,
+        "Werder Bremen",
+        "zugeordnete Antworten tragen unsere Schreibweise"
+      )
+    );
+  }
+
+  // Fall 2b: die Namen, die an Spieltag 12 tatsaechlich verloren gingen (Block 3, 27 Fakten).
+  {
+    const block12 = [
+      { homeTeam: "Ein Frankfurt", awayTeam: "Werder Bremen", kickoff },
+      { homeTeam: "Schalke 04", awayTeam: "Dortmund", kickoff },
+      { homeTeam: "Elversberg", awayTeam: "Stuttgart", kickoff },
+    ];
+    const answers = [
+      ctx("Eintracht Frankfurt", "SV Werder Bremen", 9),
+      ctx("FC Schalke 04", "Borussia Dortmund", 9),
+      ctx("SV Elversberg", "VfB Stuttgart", 9),
+    ];
+    const { matched, unmatched } = matchToFixtures(answers, block12, []);
+    check(() => assert.equal(matched.size, 3, "Spieltag 12, Block 3: alle drei zugeordnet"));
+    check(() => assert.equal(unmatched.length, 0, "Spieltag 12, Block 3: nichts uebrig"));
+  }
+
+  // Fall 2c: Namen, die sich nicht aufloesen lassen, muessen als "uebrig" sichtbar werden,
+  // samt der Namen, die das Modell benutzt hat. Ohne sie ist nicht entscheidbar, ob die
+  // Recherche oder die Zuordnung das Problem ist.
+  {
+    const answers = [
+      ctx("Die Fohlen", "SVE", 2),
+      ctx("Die Gruen-Weissen", "Die Roten Bullen", 1),
+      ctx("SCP", "Breisgauer", 3),
+    ];
+    const { matched, unmatched } = matchToFixtures(answers, block, []);
+    check(() => assert.equal(matched.size, 0, "unaufloesbare Namen: nichts zugeordnet"));
+    check(() => assert.equal(unmatched.length, 3, "unaufloesbare Namen: drei uebrig"));
+    check(() =>
+      assert.equal(unmatched[2].homeTeam, "SCP", "die uebrig gebliebene Antwort behaelt den Namen des MODELLS")
     );
     check(() =>
       assert.equal(unmatched[2].keyFactors.length, 3, "und ihre Faktoren, damit sichtbar ist, was verloren ging")
@@ -959,7 +1009,7 @@ section("LLM-Antworten den Partien zuordnen", () => {
     const answers = [
       ctx("M'gladbach", "Elversberg", 1),
       ctx("Werder Bremen", "RB Leipzig", 1),
-      ctx("SC Paderborn 07", "SC Freiburg", 2),
+      ctx("SCP", "Breisgauer", 2),
     ];
     const { matched, unmatched } = matchToFixtures(answers, block, []);
     check(() => assert.equal(matched.size, 3, "Positionsrueckfall ordnet die letzte Partie zu"));
@@ -977,12 +1027,39 @@ section("LLM-Antworten den Partien zuordnen", () => {
   {
     const answers = [
       ctx("M'gladbach", "Elversberg", 1),
-      ctx("SV Werder Bremen", "RasenBallsport Leipzig", 1),
-      ctx("SC Paderborn 07", "SC Freiburg", 1),
+      ctx("Die Gruen-Weissen", "Die Roten Bullen", 1),
+      ctx("SCP", "Breisgauer", 1),
     ];
     const { matched, unmatched } = matchToFixtures(answers, block, []);
     check(() => assert.equal(matched.size, 1, "mehrdeutig: nur der eindeutige Treffer zaehlt"));
     check(() => assert.equal(unmatched.length, 2, "mehrdeutig: es wird nicht geraten"));
+  }
+
+  // Fall 5: Heim und Gast vertauscht. Die Faktoren tragen team: "home" | "away" -- zugeordnet
+  // landeten die Ausfaelle der Gastmannschaft bei der Heimmannschaft. Also weder ueber den
+  // Namen noch ueber den Positionsrueckfall, obwohl genau eine Partie und eine Antwort offen
+  // sind.
+  {
+    const answers = [
+      ctx("M'gladbach", "Elversberg", 1),
+      ctx("Werder Bremen", "RB Leipzig", 1),
+      ctx("SC Freiburg", "SC Paderborn 07", 2),
+    ];
+    const { matched, unmatched } = matchToFixtures(answers, block, []);
+    check(() => assert.equal(matched.has("Paderborn|Freiburg"), false, "vertauschte Seiten: nicht zugeordnet"));
+    check(() => assert.equal(unmatched.length, 1, "vertauschte Seiten: bleibt sichtbar uebrig"));
+  }
+
+  // Fall 6: eine Antwort zu einer ganz anderen Partie wird auch per Position nicht
+  // untergeschoben.
+  {
+    const answers = [
+      ctx("M'gladbach", "Elversberg", 1),
+      ctx("Werder Bremen", "RB Leipzig", 1),
+      ctx("Bayern Munich", "Hamburger SV", 2),
+    ];
+    const { matched } = matchToFixtures(answers, block, []);
+    check(() => assert.equal(matched.has("Paderborn|Freiburg"), false, "fremde Partie: nicht per Position zugeordnet"));
   }
 
   // Keine Antwort darf gleichzeitig zugeordnet und uebrig sein -- sonst zaehlt dieselbe
@@ -994,6 +1071,79 @@ section("LLM-Antworten den Partien zuordnen", () => {
     for (const u of unmatched) {
       check(() => assert.ok(!matchedContexts.has(u), "keine Antwort ist zugleich zugeordnet und uebrig"));
     }
+  }
+});
+
+// Die Namen hinter der Zuordnung (src/data/teamAliases.ts). Eine falsche Aufloesung waere
+// schlimmer als keine: sie haengte recherchierte Ausfaelle der falschen Mannschaft an.
+section("Vereinsnamen aufloesen", () => {
+  // Alle Namen, mit denen das Modell bis Spieltag 12 tatsaechlich geantwortet hat und die
+  // damals verloren gingen (Git-Historie von data/llm_context_cache.json, usage.matching).
+  const gesehen: [string, string][] = [
+    ["1. FSV Mainz 05", "Mainz"],
+    ["Borussia Dortmund", "Dortmund"],
+    ["Borussia Mönchengladbach", "M'gladbach"],
+    ["Eintracht Frankfurt", "Ein Frankfurt"],
+    ["FC Schalke 04", "Schalke 04"],
+    ["Leverkusen", "Leverkusen"],
+    ["SC Freiburg", "Freiburg"],
+    ["SC Paderborn", "Paderborn"],
+    ["SV Elversberg", "Elversberg"],
+    ["SV Werder Bremen", "Werder Bremen"],
+    ["TSG Hoffenheim", "Hoffenheim"],
+    ["VfB Stuttgart", "Stuttgart"],
+  ];
+  for (const [name, ours] of gesehen) {
+    check(() => assert.equal(resolveTeamName(name), ours, `"${name}" -> ${ours}`));
+  }
+
+  // Umlaute in allen drei Schreibweisen, Zusaetze, unsere eigenen Kuerzel.
+  const varianten: [string, string][] = [
+    ["Borussia Moenchengladbach", "M'gladbach"],
+    ["Borussia Monchengladbach", "M'gladbach"],
+    ["1. FC Koeln", "FC Koln"],
+    ["FC Bayern München", "Bayern Munich"],
+    ["FC Bayern Muenchen", "Bayern Munich"],
+    ["RasenBallsport Leipzig", "RB Leipzig"],
+    ["TSG 1899 Hoffenheim", "Hoffenheim"],
+    ["1. FC Heidenheim 1846", "Heidenheim"],
+    ["SC Paderborn 07 e.V.", "Paderborn"],
+    ["M'gladbach", "M'gladbach"],
+    ["Ein Frankfurt", "Ein Frankfurt"],
+    ["HSV", "Hamburg"],
+  ];
+  for (const [name, ours] of varianten) {
+    check(() => assert.equal(resolveTeamName(name), ours, `"${name}" -> ${ours}`));
+  }
+
+  // Mehrdeutig oder unbekannt: lieber nichts als die falsche Mannschaft.
+  for (const name of ["Bayer", "Borussia", "Berlin", "FC", "Phantasia 09", "Die Fohlen", ""]) {
+    check(() => assert.equal(resolveTeamName(name), null, `"${name}" bleibt ungeloest`));
+  }
+  check(() => assert.equal(resolveTeamName("Bayer 04 Leverkusen"), "Leverkusen", "Bayer 04 ist nicht Bayern"));
+
+  // Jeder Name aus OpenLigaDB landet dort, wo refreshResults ihn auch hinschreibt.
+  for (const [openliga, ours] of Object.entries(OPENLIGADB_TO_OUR_NAME)) {
+    check(() => assert.equal(resolveTeamName(openliga), ours, `OpenLigaDB "${openliga}" -> ${ours}`));
+  }
+
+  // Gleiche Schreibweise zaehlt auch ohne Eintrag in einer Zuordnung -- ein Aufsteiger, der
+  // noch nirgends steht, bliebe sonst ab sofort ohne Spielkontext.
+  check(() => assert.equal(isSameTeam("1. FC Kaiserslautern", "1. FC Kaiserslautern"), true));
+  check(() => assert.equal(isSameTeam("Eintracht Frankfurt", "Ein Frankfurt"), true));
+  check(() => assert.equal(isSameTeam("Borussia Dortmund", "M'gladbach"), false));
+  check(() => assert.equal(namesOtherTeam("Borussia Dortmund", "M'gladbach"), true, "erkennbar eine andere Mannschaft"));
+  check(() => assert.equal(namesOtherTeam("Die Fohlen", "M'gladbach"), false, "unbekannt ist kein Widerspruch"));
+
+  // Echter Spielplan: jede Mannschaft der laufenden Saison erkennt sich selbst. Schlaegt das
+  // an, fehlt ein Aufsteiger in openligaTeamNames.ts oder understatTeamNames.ts -- und dann
+  // fehlt ihm auch die xG-Form.
+  const echteTeams = new Set<string>(
+    (JSON.parse(readFileSync(join(process.cwd(), "data", "fixtures.json"), "utf-8")) as { homeTeam: string; awayTeam: string }[])
+      .flatMap((f) => [f.homeTeam, f.awayTeam])
+  );
+  for (const team of echteTeams) {
+    check(() => assert.equal(resolveTeamName(team), team, `${team} aus fixtures.json loest nicht auf sich selbst auf`));
   }
 });
 
@@ -2483,7 +2633,194 @@ section("xG-Feed deckt die Ergebnis-CSV", () => {
         "ein haengender Feed am echten Stand wird erkannt"
       )
     );
+    // Dieselbe Gegenprobe je Partie: genau dieses eine Spiel muss als fehlend erscheinen.
+    check(() =>
+      assert.equal(
+        missingXgMatches(season, realResults, lagging).length,
+        1,
+        "der Abgleich je Partie findet genau das herausgenommene Spiel"
+      )
+    );
   }
+  check(() =>
+    assert.deepEqual(missingXgMatches(season, realResults, xgRows), [], "echter Stand: keine Partie ohne xG")
+  );
+});
+
+// data/xg_nachtrag.json (src/data/xgNachtrag.ts). Anlass: ab dem 02.12.2026 lieferten weder
+// Understat noch FotMob, und Spieltag 12 kam nicht ins Repo. Geprueft wird, dass ein
+// eingetragener Wert genau dort landet, wo er hingehoert, und dass ein Tippfehler laut wird
+// statt still eine falsche Formkurve zu erzeugen.
+section("xG von Hand nachtragen", () => {
+  const res = (home: string, away: string, hg: number, ag: number, season = "2026") => ({
+    season,
+    homeTeam: home,
+    awayTeam: away,
+    homeGoals: hg,
+    awayGoals: ag,
+  });
+  const feed = (home: string, away: string, season = "2026") => ({
+    season,
+    homeTeam: OUR_NAME_TO_UNDERSTAT[home],
+    awayTeam: OUR_NAME_TO_UNDERSTAT[away],
+  });
+  const results = [
+    res("Bayern Munich", "Paderborn", 4, 0),
+    res("RB Leipzig", "Mainz", 2, 1),
+    res("Bayern Munich", "Paderborn", 3, 1, "2025"),
+  ];
+  const xgFeed = [feed("RB Leipzig", "Mainz"), feed("Bayern Munich", "Paderborn", "2025")];
+
+  const missing = missingXgMatches("2026", results, xgFeed);
+  check(() =>
+    assert.deepEqual(
+      missing,
+      [{ homeTeam: "Bayern Munich", awayTeam: "Paderborn", homeGoals: 4, awayGoals: 0 }],
+      "es fehlt genau die Partie dieser Saison -- dieselbe Paarung der Vorsaison zaehlt nicht"
+    )
+  );
+  check(() =>
+    assert.deepEqual(
+      missingXgMatches("2026", results, [...xgFeed, feed("Bayern Munich", "Paderborn")]),
+      [],
+      "vollstaendig: nichts fehlt"
+    )
+  );
+  check(() =>
+    assert.deepEqual(
+      missingXgMatches("2026", [res("Phantasia 09", "Bayern Munich", 1, 1)], []),
+      [],
+      "Team ohne Zuordnung: keine Luecke, wie in xgCoverageGaps"
+    )
+  );
+
+  const fixtures = [
+    { homeTeam: "Bayern Munich", awayTeam: "Paderborn", date: "2026-12-04T20:30:00", matchday: 12 },
+    { homeTeam: "RB Leipzig", awayTeam: "Mainz", date: "2026-12-05T15:30:00", matchday: 12 },
+  ];
+  const datei = (eintraege: unknown[]) => JSON.stringify({ hinweis: "Test", eintraege });
+  const eintrag = (homeXG: unknown, awayXG: unknown, extra: Record<string, unknown> = {}) => ({
+    season: "2026",
+    matchday: 12,
+    homeTeam: "Bayern Munich",
+    awayTeam: "Paderborn",
+    homeXG,
+    awayXG,
+    quelle: "",
+    ...extra,
+  });
+
+  // Eingetragen: ein Feed-Eintrag mit Understat-Namen, Anstoss in UTC und den Toren der CSV.
+  {
+    const { filled, open } = fillFromNachtrag(
+      "2026",
+      parseXgNachtrag(datei([eintrag(2.85, 0.41)])),
+      missing,
+      fixtures
+    );
+    check(() => assert.equal(open.length, 0, "eingetragene Partie ist nicht mehr offen"));
+    check(() =>
+      assert.deepEqual(
+        filled,
+        [
+          {
+            season: "2026",
+            date: "2026-12-04 19:30:00",
+            homeTeam: "Bayern Munich",
+            awayTeam: "Paderborn",
+            homeGoals: 4,
+            awayGoals: 0,
+            homeXG: 2.85,
+            awayXG: 0.41,
+            source: "nachtrag",
+          },
+        ],
+        "20:30 Berliner Winterzeit ist 19:30 UTC, wie bei Understat; Tore aus der CSV, markiert als Nachtrag"
+      )
+    );
+  }
+  {
+    const { filled, open } = fillFromNachtrag(
+      "2026",
+      parseXgNachtrag(datei([eintrag(null, null)])),
+      missing,
+      fixtures
+    );
+    check(() => assert.equal(filled.length, 0, "null wird nicht als 0 gelesen"));
+    check(() => assert.equal(open.length, 1, "null heisst: noch offen"));
+  }
+  {
+    const { filled } = fillFromNachtrag(
+      "2026",
+      parseXgNachtrag(datei([eintrag(1.1, 0.9, { season: "2025" })])),
+      missing,
+      fixtures
+    );
+    check(() =>
+      assert.equal(filled.length, 0, "ein Eintrag der Vorsaison fuellt nicht dieselbe Paarung dieser Saison")
+    );
+  }
+  check(() =>
+    assert.throws(
+      () => fillFromNachtrag("2026", parseXgNachtrag(datei([eintrag(1.1, 0.9)])), missing, []),
+      /fixtures\.json/,
+      "ohne Anstosszeit kein Einsortieren"
+    )
+  );
+
+  // Tippfehler werden laut, mit Eintrag und Feld.
+  check(() => assert.throws(() => parseXgNachtrag(datei([eintrag(1.2, null)])), /nur einer der beiden/));
+  check(() => assert.throws(() => parseXgNachtrag(datei([eintrag("1,23", 0.4)])), /kein xG-Wert/, "Komma statt Punkt"));
+  check(() => assert.throws(() => parseXgNachtrag(datei([eintrag(123, 0.4)])), /kein xG-Wert/, "verrutschter Dezimalpunkt"));
+  check(() => assert.throws(() => parseXgNachtrag(datei([eintrag(-0.1, 0.4)])), /kein xG-Wert/, "negativ"));
+  check(() =>
+    assert.throws(
+      () => parseXgNachtrag(datei([eintrag(1, 1, { homeTeam: "FC Bayern München" })])),
+      /kein bekannter Teamname/,
+      "Namen wie in fixtures.json, nicht die offiziellen"
+    )
+  );
+  check(() => assert.throws(() => parseXgNachtrag(datei([eintrag(1, 1), eintrag(2, 2)])), /zweimal/));
+  check(() => assert.throws(() => parseXgNachtrag('{"eintraege": [ {"season": "2026"} '), /kein gueltiges JSON/));
+  check(() => assert.throws(() => parseXgNachtrag("[]"), /"eintraege"/));
+  check(() => assert.throws(() => parseXgNachtrag(datei([eintrag(1, 1, { season: "26/27" })])), /Startjahr/));
+
+  // Die Vorlage aus der Fehlermeldung laesst sich unveraendert einfuegen und bleibt offen.
+  const ausVorlage = parseXgNachtrag(`{"eintraege": [\n${nachtragTemplate("2026", missing, fixtures)}\n]}`);
+  check(() =>
+    assert.deepEqual(
+      ausVorlage.map((e) => [e.season, e.matchday, e.homeTeam, e.awayTeam, e.homeXG, e.awayXG]),
+      [["2026", 12, "Bayern Munich", "Paderborn", null, null]],
+      "die Vorlage ist gueltiges JSON mit Spieltag und null"
+    )
+  );
+
+  check(() =>
+    assert.deepEqual(
+      unknownNachtragPairings(
+        "2026",
+        parseXgNachtrag(datei([eintrag(1, 1, { homeTeam: "Paderborn", awayTeam: "Bayern Munich" })])),
+        fixtures
+      ).map((e) => e.homeTeam),
+      ["Paderborn"],
+      "Heim und Gast vertauscht wird erkannt"
+    )
+  );
+
+  // Echter Stand: die Datei im Repo ist lesbar, und jeder Eintrag der laufenden Saison nennt
+  // eine Partie aus dem Spielplan. Ein Tippfehler faellt damit bei npm test auf, nicht erst
+  // im naechsten Ergebnislauf, der die Datei braucht.
+  const echt = readXgNachtrag(join(process.cwd(), "data"));
+  const echteFixtures = JSON.parse(readFileSync(join(process.cwd(), "data", "fixtures.json"), "utf-8"));
+  check(() =>
+    assert.deepEqual(
+      unknownNachtragPairings(deriveSeasonFromDate(new Date()), echt, echteFixtures).map(
+        (e) => `${e.homeTeam} - ${e.awayTeam}`
+      ),
+      [],
+      "data/xg_nachtrag.json nennt eine Paarung, die es im Spielplan nicht gibt"
+    )
+  );
 });
 
 section("Ridge-Ziele sind ohne Angabe inert", () => {

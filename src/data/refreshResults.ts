@@ -6,6 +6,17 @@ import { clearMatchCache, loadAllMatches, seasonToFilenameSuffix } from "./loadM
 import { refreshMarketOdds } from "./refreshMarketOdds";
 import { fetchFotmobXgGaps, mergeFallbackXg, type XgMatch } from "./fotmobXg";
 import { describeXgGaps, xgCoverageGaps, xgDuplicatePairings } from "./xgCoverage";
+import {
+  XG_NACHTRAG_FILE,
+  fillFromNachtrag,
+  missingXgMatches,
+  nachtragTemplate,
+  readXgNachtrag,
+  unknownNachtragPairings,
+  type FixtureRow,
+  type MissingXg,
+  type XgNachtragEntry,
+} from "./xgNachtrag";
 
 const DATA_DIR = join(process.cwd(), "data");
 
@@ -139,7 +150,15 @@ function minimalLine(r: ResultRow): string {
   return [r.Div, r.Date, r.HomeTeam, r.AwayTeam, r.FTHG, r.FTAG, r.FTR].join(",");
 }
 
-export type XgSource = "understat" | "fotmob";
+// "understat": der Abruf hat die Saison geliefert. "bestand": Understat war nicht zu
+// erreichen; der bisherige Feed blieb stehen, und nur echte Luecken wurden aufgefuellt.
+export type XgSource = "understat" | "bestand";
+
+// Partien, deren xG nach dem Abruf noch fehlte und aufgefuellt wurde, nach Herkunft.
+export interface XgFilled {
+  nachtrag: number;
+  fotmob: number;
+}
 
 // Understat beantwortet Wartung und Sperren mit Status 200 und einer HTML-Seite. res.json()
 // meldet dann nur "Unexpected token '<'", und niemand sieht, dass die Quelle schlicht weg
@@ -165,25 +184,19 @@ function readXgFile(xgPath: string): XgMatch[] {
   return existsSync(xgPath) ? JSON.parse(readFileSync(xgPath, "utf-8")) : [];
 }
 
-async function refreshXgResults(season: string): Promise<{ count: number; source: XgSource; understatError?: string }> {
+async function refreshXgResults(season: string): Promise<{ source: XgSource; understatError?: string }> {
   const xgPath = join(DATA_DIR, "xg_bundesliga.json");
 
   let data: any;
   try {
     data = await fetchUnderstatLeague(season);
   } catch (err) {
-    // Ohne xG keinen Commit (Formfenster, VERBESSERUNGEN.md Punkt 2) -- also nicht
-    // aufgeben, sondern die Luecke aus FotMob fuellen. Scheitert auch FotMob, wirft
-    // fetchFotmobXgGaps, und der Lauf bricht ab wie bisher.
-    const understatError = err instanceof Error ? err.message : String(err);
-    const existing = readXgFile(xgPath);
-    const gaps = await fetchFotmobXgGaps(
-      season,
-      existing.filter((m) => m.season === season)
-    );
-    writeFileSync(xgPath, JSON.stringify(mergeFallbackXg(existing, gaps)));
-    const count = readXgFile(xgPath).filter((m) => m.season === season).length;
-    return { count, source: "fotmob", understatError };
+    // Nichts holen, nichts schreiben: der bisherige Feed bleibt stehen, und ensureXgCoverage
+    // fuellt danach genau die Partien auf, die wirklich fehlen. Bis zum 09.12.2026 ging von
+    // hier aus bei jedem Ausfall ein FotMob-Abruf der ganzen Liga raus, auch wenn nichts
+    // fehlte. Seit FotMob dafuer eine Signatur verlangt, scheiterte damit jeder Lauf --
+    // selbst einer, in dem es gar keine Luecke gab.
+    return { source: "bestand", understatError: err instanceof Error ? err.message : String(err) };
   }
 
   const newMatches: XgMatch[] = (data.dates as any[])
@@ -209,20 +222,20 @@ async function refreshXgResults(season: string): Promise<{ count: number; source
 
   writeFileSync(xgPath, JSON.stringify(merged));
 
-  return { count: newMatches.length, source: "understat" };
+  return { source: "understat" };
 }
 
 export interface RefreshSummary {
   season: string;
   resultsCount: number;
   xgCount: number;
-  // "fotmob", wenn Understat nicht antwortete und die Luecken aus FotMob kamen
-  // (src/data/fotmobXg.ts). understatError nennt dann den Grund.
+  // "bestand", wenn Understat nicht antwortete; understatError nennt dann den Grund.
   xgSource: XgSource;
   understatError?: string;
-  // Spiele, die Understat zwar beantwortet, aber noch nicht gefuehrt hat und die deshalb
-  // aus FotMob kamen (Understat haengt nach Abpfiff oft hinterher). 0 im Normalfall.
-  xgLagFilled: number;
+  // Partien, die nach dem Abruf noch fehlten und aufgefuellt wurden: von Hand aus
+  // data/xg_nachtrag.json oder aus FotMob. Fehlen kann eine Partie, weil Understat nach
+  // Abpfiff hinterherhaengt oder gar nicht antwortet. 0 und 0 im Normalfall.
+  xgFilled: XgFilled;
   // Spiele der laufenden Saison, die nach dem Abruf eine Buchmacher-Schlussquote tragen.
   // null = football-data fuehrt die Saison noch nicht oder war nicht erreichbar.
   oddsCount: number | null;
@@ -234,7 +247,7 @@ export interface RefreshSummary {
 export async function refreshSeasonData(season: string): Promise<RefreshSummary> {
   const [resultsCount, xg] = await Promise.all([refreshCsvResults(season), refreshXgResults(season)]);
   const { source: xgSource, understatError } = xg;
-  const { xgCount, xgLagFilled } = await ensureXgCoverage(season, xg.count, xgSource);
+  const { xgCount, xgFilled } = await ensureXgCoverage(season, understatError);
 
   // Bewusst NACH den Ergebnissen und bewusst nicht-fatal: die Quoten sind Massstab, nicht
   // Betriebsgrundlage. Faellt football-data aus, laeuft die App vollstaendig weiter, nur der
@@ -251,63 +264,158 @@ export async function refreshSeasonData(season: string): Promise<RefreshSummary>
     oddsCount = null;
   }
 
-  return { season, resultsCount, xgCount, xgSource, understatError, xgLagFilled, oddsCount, oddsUnreachable };
+  return { season, resultsCount, xgCount, xgSource, understatError, xgFilled, oddsCount, oddsUnreachable };
 }
+
+function readFixtures(): FixtureRow[] {
+  const path = join(DATA_DIR, "fixtures.json");
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf-8")) : [];
+}
+
+const HALF_STATE =
+  "data/ steht damit in einem halben Stand: nicht committen, den Lauf spaeter wiederholen.";
 
 // Nach dem Abruf: fuehrt der xG-Feed jedes Spiel, das in der Ergebnis-CSV steht?
 // (VERBESSERUNGEN.md, Punkt 2; die Begruendung steht in xgCoverage.ts.)
 //
-// Hat Understat geantwortet, aber ein Spiel noch nicht (der Normalfall kurz nach Abpfiff),
-// fuellt FotMob genau diese Spiele auf -- derselbe Lueckenfueller wie beim Ausfall von
-// Understat, mit denselben Regeln: Understat-Eintraege bleiben, FotMob-Eintraege tragen
-// source: "fotmob", der naechste vollstaendige Understat-Abruf ersetzt sie.
+// Fehlt etwas -- weil Understat nach Abpfiff hinterherhaengt oder gar nicht antwortet --,
+// wird genau das aufgefuellt, in dieser Reihenfolge:
+//   1. aus data/xg_nachtrag.json, von Hand eingetragen (src/data/xgNachtrag.ts). Zuerst,
+//      weil es kein Netz braucht und weil es jemand ausdruecklich so eingetragen hat;
+//   2. aus FotMob, und nur, wenn danach noch etwas fehlt. Scheitert der Abruf, ist das fuer
+//      sich kein Abbruch; abgebrochen wird erst, wenn eine Luecke bleibt.
+// Fuer beide gilt: bestehende Eintraege bleiben, die neuen tragen source, und der naechste
+// vollstaendige Understat-Abruf ersetzt sie.
 //
-// Bleibt danach eine Luecke oder entsteht eine doppelte Paarung, bricht der Lauf ab. Im
-// Workflow heisst das: nichts wird committet (pipefail, siehe ergebnisse.yml), und der
-// naechste Lauf versucht es erneut. Lokal stehen CSV und xG dann in einem halben Stand auf
-// der Platte -- die Meldung sagt das.
+// Bleibt eine Luecke oder entsteht eine doppelte Paarung, bricht der Lauf ab. Im Workflow
+// heisst das: nichts wird committet, und der naechste Lauf versucht es erneut. Die Meldung
+// nennt die fehlenden Partien samt einer Vorlage fuer die Nachtragsdatei. Lokal stehen CSV
+// und xG dann in einem halben Stand auf der Platte -- die Meldung sagt auch das.
 async function ensureXgCoverage(
   season: string,
-  xgCount: number,
-  source: XgSource
-): Promise<{ xgCount: number; xgLagFilled: number }> {
+  understatError: string | undefined
+): Promise<{ xgCount: number; xgFilled: XgFilled }> {
   const xgPath = join(DATA_DIR, "xg_bundesliga.json");
-  const gapsNow = () => {
+  const results = () => {
     // Die CSV wurde gerade neu geschrieben; ein im Prozess zwischengespeicherter Stand
     // (Next-Server) waere der alte.
     clearMatchCache();
-    return xgCoverageGaps(season, loadAllMatches(), readXgFile(xgPath));
+    return loadAllMatches();
   };
+  const missingNow = () => missingXgMatches(season, results(), readXgFile(xgPath));
+  const addToFeed = (rows: XgMatch[]) =>
+    writeFileSync(xgPath, JSON.stringify(mergeFallbackXg(readXgFile(xgPath), rows)));
 
-  let gaps = gapsNow();
-  let xgLagFilled = 0;
-  if (gaps.length > 0 && source === "understat") {
-    const existing = readXgFile(xgPath);
-    const fill = await fetchFotmobXgGaps(
-      season,
-      existing.filter((m) => m.season === season)
-    );
-    writeFileSync(xgPath, JSON.stringify(mergeFallbackXg(existing, fill)));
-    xgLagFilled = fill.length;
-    xgCount += fill.length;
-    gaps = gapsNow();
+  const xgFilled: XgFilled = { nachtrag: 0, fotmob: 0 };
+  let missing = missingNow();
+  // Spielplan und Nachtragsdatei erst lesen, wenn etwas fehlt: ein Tippfehler in der Datei
+  // soll keinen Lauf aufhalten, der sie gar nicht braucht. Sichtbar wird er trotzdem, denn
+  // selfCheck prueft die Datei bei jedem npm test.
+  let fixtures: FixtureRow[] = [];
+  let nachtrag: XgNachtragEntry[] = [];
+
+  if (missing.length > 0) {
+    fixtures = readFixtures();
+    nachtrag = readXgNachtrag(DATA_DIR);
+    const { filled } = fillFromNachtrag(season, nachtrag, missing, fixtures);
+    if (filled.length > 0) {
+      addToFeed(filled);
+      xgFilled.nachtrag = filled.length;
+      missing = missingNow();
+    }
   }
 
-  const halfState =
-    "data/ steht damit in einem halben Stand: nicht committen, den Lauf spaeter wiederholen.";
+  let fotmobError: string | undefined;
+  if (missing.length > 0) {
+    try {
+      const existing = readXgFile(xgPath);
+      const fill = await fetchFotmobXgGaps(
+        season,
+        existing.filter((m) => m.season === season)
+      );
+      addToFeed(fill);
+      xgFilled.fotmob = fill.length;
+      missing = missingNow();
+    } catch (err) {
+      fotmobError = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  if (missing.length > 0) {
+    throw new Error(describeOpenXg(season, missing, nachtrag, fixtures, understatError, fotmobError));
+  }
+
+  // Die Zaehlung je Team bleibt als zweites Netz stehen. Sie schlaegt auch an, wenn eine
+  // Paarung zwar im Feed steht, die CSV sie aber doppelt fuehrt.
+  const gaps = xgCoverageGaps(season, results(), readXgFile(xgPath));
   if (gaps.length > 0) {
     throw new Error(
       `xG-Feed fuehrt nicht alle Spiele der Ergebnis-CSV (${describeXgGaps(gaps)}). ` +
         `Die Formkurve zoege dafuer Spiele der Vorsaison ins Fenster ` +
-        `(VERBESSERUNGEN.md, Punkt 2). ${halfState}`
+        `(VERBESSERUNGEN.md, Punkt 2). ${HALF_STATE}`
     );
   }
   const duplicates = xgDuplicatePairings(season, readXgFile(xgPath));
   if (duplicates.length > 0) {
     throw new Error(
       `xG-Feed fuehrt Paarungen doppelt (${duplicates.join("; ")}), vermutlich ein ` +
-        `FotMob-Eintrag mit abweichender Anstosszeit. Sie zaehlten im Formfenster doppelt. ${halfState}`
+        `Lueckenfueller mit abweichender Anstosszeit. Sie zaehlten im Formfenster doppelt. ${HALF_STATE}`
     );
   }
-  return { xgCount, xgLagFilled };
+  const xgCount = readXgFile(xgPath).filter((m) => m.season === season).length;
+  return { xgCount, xgFilled };
+}
+
+// Die Meldung, wenn nach allen Quellen noch Partien ohne xG dastehen. Sie steht im Bericht
+// des Ergebnislaufs und muss dort ohne Code lesbar sein: was fehlt, warum, und was genau in
+// die Nachtragsdatei gehoert.
+function describeOpenXg(
+  season: string,
+  missing: readonly MissingXg[],
+  nachtrag: readonly XgNachtragEntry[],
+  fixtures: readonly FixtureRow[],
+  understatError: string | undefined,
+  fotmobError: string | undefined
+): string {
+  const file = `data/${XG_NACHTRAG_FILE}`;
+  const listed = new Set(
+    nachtrag.filter((e) => e.season === season).map((e) => `${e.homeTeam}|${e.awayTeam}`)
+  );
+  const toFill = missing.filter((m) => listed.has(`${m.homeTeam}|${m.awayTeam}`));
+  const toAdd = missing.filter((m) => !listed.has(`${m.homeTeam}|${m.awayTeam}`));
+  const unknown = unknownNachtragPairings(season, nachtrag, fixtures);
+  const pair = (m: { homeTeam: string; awayTeam: string }) => `${m.homeTeam} - ${m.awayTeam}`;
+
+  const lines = [
+    `xG fehlt fuer ${missing.length} Partie(n) der Saison ${season}, deren Ergebnis schon feststeht:`,
+    ...missing.map((m) => `  ${pair(m)} ${m.homeGoals}:${m.awayGoals}`),
+    `Understat: ${understatError ?? "erreichbar, fuehrt diese Partien aber noch nicht"}.`,
+    `FotMob: ${fotmobError ?? "erreichbar, lieferte diese Partien aber nicht"}.`,
+    `Ohne xG zoege die Formkurve fuer diese Teams Spiele der Vorsaison ins Fenster ` +
+      `(VERBESSERUNGEN.md, Punkt 2), deshalb wird nichts committet.`,
+    "",
+    `Nachtragen: je Partie die beiden xG-Werte von der Spielseite ablesen (fotmob.com, ` +
+      `"Erwartete Tore (xG)", englisch "Expected goals (xG)") und in ${file} eintragen. ` +
+      `Ablauf: SAISONBETRIEB.md, "xG von Hand nachtragen".`,
+  ];
+  if (toFill.length > 0) {
+    lines.push(`Schon in ${file}, aber noch ohne Zahlen: ${toFill.map(pair).join("; ")}.`);
+  }
+  if (toAdd.length > 0) {
+    lines.push(
+      `Noch nicht in ${file}. Diese Zeilen in die Liste "eintraege" einfuegen (Komma zwischen ` +
+        `zwei Eintraegen) und null durch die Zahlen ersetzen, mit Dezimalpunkt:`,
+      "",
+      nachtragTemplate(season, toAdd, fixtures),
+      ""
+    );
+  }
+  if (unknown.length > 0) {
+    lines.push(
+      `In ${file} ohne passende Partie im Spielplan, vermutlich Heim und Gast vertauscht: ` +
+        `${unknown.map(pair).join("; ")}.`
+    );
+  }
+  lines.push(HALF_STATE);
+  return lines.join("\n");
 }
