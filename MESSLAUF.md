@@ -337,11 +337,306 @@ entscheidet nur auf der Bundesliga):
 
 ## Nächste Fragen für diese Basis (noch nicht festgelegt)
 
-1. Eine Matrixform, die das 0:0 getrennt behandelt (VERBESSERUNGEN.md, Punkt 22).
+1. Eine Matrixform, die das 0:0 getrennt behandelt (VERBESSERUNGEN.md, Punkt 22). Seit dem
+   09.12.2026 festgelegt als Messplan 3, siehe unten.
 2. Der Endspurt-Effekt auf die Torsumme (RECHERCHE.md, Abschnitt 5).
 3. Torschuss-Form zusätzlich zur xG-Form in der Bundesliga.
 4. xG für die vier anderen Ligen (Understat), damit Fit-Ziel und Form dort dieselben sind wie in
    der Bundesliga. Dafür braucht es einen Download.
+5. Das Torniveau des Kandidaten in der Bundesliga. Aufgefallen am 09.12.2026 nach dem Lauf zu
+   Messplan 3: Der Kandidat sagt 2,92 Tore je Spiel voraus, gefallen sind 3,05.
+   - Ein Teil kommt von der Trägheit des Fits. Schon der Fit auf Tore ohne Form liegt bei 2,98.
+   - Ein Teil kommt vom xG-Anteil im Fit, der die Torerwartung auf 2,94 senkt.
+   - Die Produktion liegt bei 3,08. Das ist kein Gegenbeleg: Ihre Form bläht die Torsumme auf
+     und überdeckt die Trägheit.
+   - Der Versuch vom 19.11. mit schneller nachgeführtem Torniveau (90, 180 und 365 Tage) war eine
+     Sackgasse. Gemessen wurde er aber gegen die Produktion, deren Form genau diese Trägheit
+     überdeckt. Unter dem Kandidaten ist die Frage deshalb neu zu stellen, zum Beispiel mit xG,
+     das vor dem Mischen auf die Skala der Tore gebracht wird.
+6. Ergebnisse, in denen beide treffen, jenseits der vier Ecken. Aufgefallen am 09.12.2026 im
+   Lauf zu Messplan 3:
+   - Alle Matrixformen sagen über fünf Ligen 2:1 und 2:2 zu selten voraus und 2:0 und 0:2 zu oft
+     (Zahlen unter Messplan 3, Ergebnis Teil A).
+   - Dixon-Coles greift nur in 0:0, 1:0, 0:1 und 1:1 ein. Eine Abhängigkeit, die auch dort
+     wirkt, wäre eine eigene Matrixform.
+   - Das passt zum Nachtrag vom 18.11. (VERBESSERUNGEN.md, Punkt 6): Auch mit den
+     Torerwartungen des Marktes kam das 2:1 in der Bundesliga nur auf 8,2 %, eingetreten 9,2 %.
 
 Für jede Frage gilt dieselbe Reihenfolge: zuerst hier einen Plan schreiben, dann auf der
 Entwicklung messen, dann einmal auf dem Holdout bestätigen.
+
+---
+
+# Messplan 3: eine Matrixform mit eigenem 0:0
+
+Festgelegt am **09.12.2026**, vor dem ersten Lauf. Das ist Frage 1 der Mehrliga-Messbasis und
+Punkt 22 in VERBESSERUNGEN.md.
+
+Teil A regelt die Entwicklung, 2016/17 bis 2022/23. Teil B, die Bestätigung, wird erst nach dem
+Entwicklungslauf festgelegt und muss feststehen, bevor jemand den Holdout öffnet.
+
+## Die Frage
+
+Dixon-Coles hebt 0:0 und 1:1 mit demselben ρ an und senkt dafür 1:0 und 0:1. Die Daten wollen
+das nicht zusammen:
+
+- Die Bundesliga braucht ρ = −0,15, weil 1:0 und 0:1 dort selten sind (12,0 % gegen 16 bis 19 %
+  in den anderen Ligen).
+- Mit diesem ρ überschätzt das Modell dort das 0:0: 7,1 % statt 5,5 %.
+- Über alle fünf Ligen liegen unabhängige Poisson-Tore beim 0:0 fast richtig (7,0 gegen 6,7 %).
+  Ergebnisse, in denen beide treffen, kommen aber öfter vor, und Ergebnisse, in denen eine Seite
+  nicht trifft, seltener (RECHERCHE.md, Abschnitt 2).
+
+Gesucht ist eine Matrixform, die beides zugleich trifft. Zwei Mechanismen kommen in Frage:
+
+1. ein eigener Parameter für das 0:0;
+2. Tore, die enger streuen als Poisson, also weniger Nullen und mehr Einsen (Boshnakov, Kharrat
+   und McHale 2017 mit einem Weibull-Zählprozess).
+
+Diese Daten sind für die Frage nicht frisch. RECHERCHE.md, Abschnitt 2 hat auf ihnen schon ein
+ρ-Gitter und „Dixon-Coles ohne 0:0“ gerechnet. Die Entwicklung dient deshalb der Auswahl, und
+entschieden wird erst auf dem Holdout.
+
+## Teil A: Entwicklung
+
+**Pipeline:** der Kandidat 2027/28 (`candidateModelOptions`, Form nur aufs Kräfteverhältnis,
+T = 1,25 zur Grundrate). Getauscht wird nur die Matrix, die Temperatur danach bleibt. Außerhalb
+der Bundesliga gilt wie in der ganzen Messbasis: Fit auf Tore, Form aus Torschüssen.
+
+**Daten:** alle fünf Ligen, Entwicklung 2016/17 bis 2022/23, walk-forward, nur Spiele mit
+Pinnacle-Schlussquote. Das ist dieselbe Spielmenge wie bei `npm run ligen`.
+
+**Varianten.** Dabei ist r = P(1 Tor) / P(0 Tore) der jeweiligen Randverteilung, bei Poisson
+also die Torerwartung selbst.
+
+| | Randverteilung | Korrektur der kleinen Ergebnisse | Parameter je Liga |
+|---|---|---|---|
+| F0 | Poisson | Dixon-Coles, ρ = −0,15 | keiner, das ist der Kandidat |
+| F1 | Poisson | Dixon-Coles | ρ |
+| F2a | Poisson | Dixon-Coles ohne Eingriff ins 0:0 | ρ |
+| F2 | Poisson | Dixon-Coles mit eigenem ρ₀ für das 0:0 | ρ, ρ₀ |
+| F3 | Conway-Maxwell-Poisson | Dixon-Coles mit r statt λ | ρ, ν |
+
+- **F2:** Die Zelle 0:0 bekommt 1 − λμρ₀, die Zellen 1:0, 0:1 und 1:1 Dixon-Coles mit ρ. Danach
+  wird normiert. Mit ρ₀ = ρ ist das F1, mit ρ₀ = 0 ist es F2a.
+- **F3:** P(k) wächst mit θ^k / (k!)^ν. θ wird je Spiel so gewählt, dass der Mittelwert die
+  Torerwartung trifft. ν > 1 heißt, dass die Tore enger streuen als Poisson, und ν = 1 ist exakt
+  F1. Mit r statt λ lässt die Korrektur beide Randverteilungen unverändert, wie im Original.
+- **In allen Varianten** wird eine Korrektur nie negativ, sondern höchstens 0
+  (VERBESSERUNGEN.md, Punkt 20).
+
+**Gitter, fest:**
+
+- ρ von −0,30 bis +0,15 und ρ₀ von −0,30 bis +0,30, jeweils in Schritten von 0,01;
+- ν von 0,70 bis 1,50 in Schritten von 0,01.
+
+Liegt ein Optimum am Rand, wird das berichtet. Das Gitter wird nachträglich nicht erweitert.
+
+**Schätzung und Bewertung:**
+
+- Die Parameter werden per Maximum-Likelihood auf dem exakten Ergebnis geschätzt, durch die
+  ganze Pipeline einschließlich Temperatur.
+- Bewertet wird mit Leave-one-season-out: Jede der sieben Saisons wird mit Parametern aus den
+  sechs anderen vorhergesagt. Auch die gefitteten Varianten werden also außerhalb ihrer
+  Stichprobe bewertet.
+- Für eine spätere Bestätigung gelten die Parameter aus allen sieben Saisons, je Liga.
+
+**Kennzahlen** (je Spiel gepaart, gepaarter Bootstrap mit Standardseed, je Liga und gepoolt;
+positiv heißt: die Variante ist besser):
+
+- **Primär:** LogLoss auf dem exakten Ergebnis, gegen F0.
+- **Zerlegt** in den 1X2-LogLoss und den Rest. Der Rest ist der LogLoss des Ergebnisses innerhalb
+  seines Ausgangs, also genau die Frage, ob ein Remis eher 0:0 oder 1:1 ausgeht.
+- **Daneben:** RPS, Über/Unter 2,5 und „beide treffen“.
+- **Ohne Entscheidungskraft:**
+  - beobachtete gegen vorhergesagte Häufigkeit von 0:0, 1:0, 0:1, 1:1, 2:0, 0:2, 2:1, 1:2 und 2:2;
+  - die Anteile innerhalb der Remis;
+  - wie oft 1:1 das häufigste Ergebnis ist.
+
+## Entscheidungsregel für Teil A
+
+Eine Variante kommt in Frage, wenn alle drei Punkte gelten:
+
+1. Gepoolt über die fünf Ligen ist sie im exakten Ergebnis besser als F0, einseitig p < 0,05.
+2. In der Bundesliga ist sie besser als F0, als Punktschätzung. Für einen Nachweis allein dort
+   reicht die Fallzahl nicht.
+3. Weder 1X2-LogLoss noch RPS sind signifikant schlechter (zweiseitig p < 0,05), weder gepoolt
+   noch in der Bundesliga.
+
+Von den Varianten, die in Frage kommen, gewinnt die mit dem größten gepoolten Gewinn. Es gibt eine
+Ausnahme: Eine Variante mit weniger Parametern gewinnt, wenn ihr gepaarter Abstand zur besten
+kleiner ist als der Standardfehler dieses Abstands. Bei gleicher Parameterzahl entscheidet der
+größere Gewinn. Kommt keine Variante in Frage, ruht die Frage, bis es neue Daten gibt.
+
+Was dabei herauskommt, ist eine Auswahl und noch kein Nachweis.
+
+## Teil B: Bestätigung, noch nicht festgelegt
+
+Teil B wird nach dem Entwicklungslauf festgelegt und braucht die Entscheidung des Users. Erst
+danach darf der Holdout geöffnet werden, und zwar mit `holdoutPlan` = „Messplan 3“.
+
+*Nachtrag 09.12.2026:* Teil B ist festgelegt, siehe unten „Teil B: der festgelegte Plan“.
+
+- Zur Verfügung stehen die vier anderen Ligen 2023 bis 2025 (4.338 Spiele), mit den eingefrorenen
+  Parametern aus Teil A.
+- Die Bundesliga-Testsaisons gehören Messplan 2. Frische Bundesliga-Spiele gibt es für diese
+  Frage deshalb erst in der Saison 2027/28.
+- Am Kandidaten 2027/28 ändert Messplan 3 nichts. Eine bestätigte Matrixform würde Teil eines
+  späteren Kandidaten mit eigenem Messplan.
+
+## Ablauf und Sperren
+
+- `npm run matrixform` rechnet genau Teil A und öffnet keinen Holdout.
+- `npm run matrixform-teil-b` rechnet Teil B, genau einmal. Er öffnet nur die vier anderen Ligen
+  und prüft vorher die eingefrorenen ρ gegen Teil A.
+- Der Code liegt nur in der Auswertung (`src/eval/matrixForms.ts` und das Skript).
+- Produktion, Kandidat und Live-Pipeline bleiben byte-gleich. selfCheck prüft das im Abschnitt
+  „Matrixformen“.
+
+## Ergebnis Teil A (Lauf vom 09.12.2026)
+
+12.679 Spiele: Bundesliga 2.141, Premier League 2.660, La Liga 2.659, Serie A 2.660, Ligue 1
+2.559.
+
+**Geschätzte Parameter** aus allen sieben Saisons. Kein Optimum liegt am Rand des Gitters, und die
+sieben Fits ohne je eine Saison liegen eng beieinander (F2a in der Bundesliga zwischen −0,22 und
+−0,19).
+
+| | Bundesliga | Premier League | La Liga | Serie A | Ligue 1 |
+|---|---|---|---|---|---|
+| F1: ρ | −0,16 | −0,05 | −0,04 | −0,06 | −0,04 |
+| F2a: ρ | −0,21 | −0,07 | −0,04 | −0,08 | −0,08 |
+| F2: ρ / ρ₀ | −0,21 / +0,02 | −0,07 / +0,01 | −0,04 / −0,04 | −0,08 / +0,01 | −0,07 / +0,06 |
+| F3: ρ / ν | −0,15 / 1,02 | −0,05 / 1,02 | −0,04 / 1,11 | −0,05 / 1,16 | −0,04 / 1,09 |
+
+**Exaktes Ergebnis gegen F0**, Leave-one-season-out (positiv = Variante besser):
+
+| | Bundesliga | Premier League | La Liga | Serie A | Ligue 1 | alle fünf |
+|---|---|---|---|---|---|---|
+| F1 | −0,0002 | +0,0022 | +0,0025 | +0,0019 | +0,0029 | +0,0019\*\* |
+| F2a | +0,0028 | +0,0023 | +0,0023 | +0,0022 | +0,0034\* | +0,0026\*\* [+0,0013; +0,0038] |
+| F2 | +0,0028 | +0,0020 | +0,0019 | +0,0018 | +0,0035\* | +0,0024\*\* |
+| F3 | −0,0006 | +0,0014 | +0,0035 | +0,0056\*\* | +0,0037\* | +0,0029\*\* |
+
+- Fast der ganze Gewinn von F2a liegt innerhalb des Ausgangs (gepoolt +0,0023\*\*). Der
+  1X2-LogLoss bleibt praktisch gleich (+0,0003), der RPS ebenso.
+- Über/Unter 2,5: gepoolt +0,0002\*, in der Bundesliga +0,0011\*.
+- „Beide treffen“: gepoolt −0,0003 (nicht signifikant). In La Liga, Serie A und Ligue 1 ist F2a
+  dort klein, aber signifikant schlechter (−0,0005 bis −0,0010).
+
+**Kalibrierung Bundesliga**, Anteil der Spiele in %:
+
+| | beobachtet | F0 | F2a |
+|---|---|---|---|
+| 0:0 | 5,5 | 7,2 | 5,8 |
+| 1:1 | 12,5 | 11,9 | 12,8 |
+| 1:0 | 7,0 | 7,3 | 6,8 |
+| 0:1 | 5,0 | 5,7 | 5,2 |
+| Remis | 24,6 | 25,3 | 25,0 |
+| davon 0:0 | 22,4 | 28,5 | 23,3 |
+| davon 1:1 | 50,7 | 47,0 | 51,4 |
+
+1:1 ist das häufigste Ergebnis in 85 % der Bundesliga-Spiele mit F2a, in 82 % mit F0.
+
+Jenseits der vier Ecken trifft keine der Formen die Ergebnisse. Über alle fünf Ligen sind
+Ergebnisse, in denen beide treffen, zu selten vorhergesagt und Ergebnisse mit einer Null zu oft:
+
+- 2:1: beobachtet 9,1 %, vorhergesagt 8,0 bis 8,4 %;
+- 2:2: 5,1 gegen 4,4 bis 4,7 %;
+- 2:0: 7,2 gegen 7,8 %.
+
+In der Bundesliga legt F2a das 2:0 sogar etwas höher als F0 (7,5 und 7,3 %, beobachtet 6,6 %).
+Siehe Nächste Fragen, Punkt 6.
+
+**Entscheidung nach der Regel:**
+
+- F1 und F3 scheitern an Punkt 2: In der Bundesliga gewinnen sie nichts. F1 schätzt dort
+  wieder ρ ≈ −0,15, und F3 findet dort keine engere Streuung (ν = 1,02).
+- F2a und F2 kommen in Frage. F2a hat den größeren gepoolten Gewinn und weniger Parameter, ist
+  also gewählt.
+- F2 schätzt ρ₀ in allen fünf Ligen nahe 0 (−0,04 bis +0,06). Das 0:0 braucht also keinen
+  eigenen Eingriff, sondern gar keinen.
+
+**Eingefroren für Teil B** (F2a, ρ aus allen sieben Saisons): Bundesliga −0,21, Premier League
+−0,07, La Liga −0,04, Serie A −0,08, Ligue 1 −0,08.
+
+### Nachträglich angesehen, ohne Entscheidungskraft
+
+Diese Punkte standen nicht im Plan. Gerechnet wurden sie nach dem Lauf mit Einmal-Skripten
+außerhalb des Repos, die nur `matrixForms.ts` und den Walk-forward benutzen.
+
+- **Jede Saison:** F2a schlägt F0 in der Bundesliga in allen sieben Saisons (+0,0011 bis
+  +0,0049), und gepoolt ebenfalls in allen sieben.
+- **Das Torniveau:** F2a nimmt Masse von 1:0 und 0:1 und normiert danach. Dadurch steigt die
+  Torerwartung leicht, in der Bundesliga von 2,92 auf 2,99 Tore je Spiel, in den anderen Ligen
+  um höchstens 0,02.
+- **Der Kandidat sagt in der Bundesliga zu wenig Tore voraus:** 2,92 gegen beobachtet 3,05
+  (Nächste Fragen, Punkt 5).
+- **Kontrolle:** F0, dessen Torerwartungen um denselben Faktor angehoben sind (Bundesliga
+  × 1,022), gewinnt in der Bundesliga schon allein +0,0020\*\* im exakten Ergebnis. F2a gewinnt
+  darüber hinaus nur noch +0,0008, nicht signifikant. In den anderen vier Ligen bringt die
+  Anhebung nichts (−0,0001 bis +0,0002), und F2a gewinnt dort weiter +0,0021 bis +0,0032.
+  Gepoolt bleiben über das Niveau hinaus +0,0022\*\*.
+- **Das 0:0 selbst:** Die Anhebung allein senkt es in der Bundesliga nur von 7,2 auf 6,9 %, F2a
+  auf 5,8 % (beobachtet 5,5 %). Innerhalb der Remis: 28,5 % mit F0, 27,5 % angehoben, 23,3 % mit
+  F2a, beobachtet 22,4 %. Das passt zum Nachtrag vom 18.11. (VERBESSERUNGEN.md, Punkt 6): Auch mit
+  den Torerwartungen des Marktes blieb das 0:0 dort zu hoch.
+- **Warum das im LogLoss so wenig bringt:** F2a legt in der Bundesliga zugleich 2:0, 0:2 und 1:2
+  etwas höher, und die lagen schon vorher zu hoch. Das frisst einen Teil dessen, was das 0:0
+  bringt.
+
+**Was das heißt:**
+
+- Der Mechanismus trägt. Dixon-Coles soll 1:0, 0:1 und 1:1 korrigieren, das 0:0 aber in Ruhe
+  lassen. Nach Abzug des Niveaueffekts ist der Gewinn in allen fünf Ligen positiv, gepoolt
+  +0,0022\*\*. In der Bundesliga allein ist er nicht signifikant (+0,0008).
+- Das überschätzte 0:0 der Bundesliga ist vor allem eine Frage der Matrixform, nicht des
+  Torniveaus.
+- Im LogLoss des exakten Ergebnisses gewinnt die Bundesliga dagegen mehr über das Torniveau als
+  über die Matrixform. Das Torniveau ist eine eigene Frage und nicht Teil von Messplan 3
+  (Nächste Fragen, Punkt 5).
+
+## Teil B: der festgelegte Plan
+
+Festgelegt am 09.12.2026 nach Teil A, mit dem Ja des Users. Der Plan und der Code für den Lauf
+wurden committet, bevor der Holdout aufging.
+
+- **Daten:** Premier League, La Liga, Serie A und Ligue 1, Holdout 2023/24 bis 2025/26,
+  walk-forward, Pipeline des Kandidaten. Die Bundesliga bleibt zu, ihre Testsaisons gehören
+  Messplan 2.
+  - Messlatte ist, wie für den Holdout festgelegt, das Marktmittel (`marketAverageClose`). Es
+    zählen alle Spiele, für die es vorliegt, laut Mehrliga-Messbasis alle 4.338. Für den
+    Vergleich F2a gegen F0 legt die Messlatte nur die Spielmenge fest.
+  - Ein Niveaueffekt kommt in diesen Ligen nach Teil A nicht vor. Gemessen wird also der
+    Mechanismus.
+- **Vergleich:** F2a gegen F0, den Kandidaten.
+  - F2a läuft mit den eingefrorenen ρ: Premier League −0,07, La Liga −0,04, Serie A −0,08,
+    Ligue 1 −0,08. Geschätzt oder gewählt wird nichts mehr.
+  - Bevor der Lauf den Holdout öffnet, rechnet er Teil A für diese Ligen nach. Kommen andere
+    Werte heraus, bricht er ab.
+- **Entscheidung:** Je Spiel zählt F0 minus F2a, positiv heißt also: F2a ist besser. Gerechnet wird
+  ein gepaarter Bootstrap mit 10.000 Ziehungen und Seed 20260817, gepoolt über die Spiele aller
+  vier Ligen.
+  1. Primär: LogLoss auf dem exakten Ergebnis, Gewinn > 0 mit einseitigem p < 0,05. Das
+     einseitige p kommt aus dem zweiseitigen wie in Teil A.
+  2. Ausschluss: 1X2-LogLoss oder RPS gepoolt signifikant schlechter (zweiseitig, p < 0,05).
+
+  F2a ist bestätigt, wenn 1 erfüllt ist und 2 nicht greift. Alles andere heißt: nicht bestätigt.
+- **Ohne Entscheidungskraft:** die Zahlen je Liga, „innerhalb des Ausgangs“, Über/Unter 2,5,
+  „beide treffen“ und die Kalibrierung. Die Kalibrierung zeigt nur die vier Ecken, die Remis und
+  das Torniveau. Ergebnisse wie 2:1 oder 2:2 gehören zu Punkt 6 der Nächsten Fragen und bleiben
+  hier ungesehen.
+- **Trennschärfe:**
+  - Auf der Entwicklung gewinnt F2a in diesen vier Ligen im Mittel +0,0025 je Spiel, bei einer
+    Streuung von 0,075 je Spiel. Bei 4.338 Spielen ergibt das einen Standardfehler von 0,0011.
+  - Hält der Effekt, liegt die Trennschärfe bei rund 70 %. Bei zwei Dritteln des Effekts liegt
+    sie bei gut 40 %.
+  - Ein Scheitern widerlegt den Mechanismus deshalb nicht.
+- **Danach:**
+  - Bestätigt: F2a wird ein Baustein für einen späteren Kandidaten, mit eigenem Messplan. Das ρ
+    der Bundesliga wird dann zusammen mit dem Torniveau neu geschätzt (Nächste Fragen, Punkt 5).
+    Frische Bundesliga-Spiele gibt es erst 2027/28.
+  - Nicht bestätigt: Die Frage ruht, bis es frische Daten gibt.
+  - In beiden Fällen ist der Holdout der vier Ligen für diese Frage verbraucht. An F2a wird auf
+    ihm nicht weitergedreht.
+- **Lauf:** `npm run matrixform-teil-b`, genau einmal.

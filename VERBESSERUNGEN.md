@@ -421,6 +421,25 @@ liga-eigenen 1:0-Raten zugleich trifft. Danach auf frischen Daten prüfen. Nicht
 Kandidaten 2027/28, der ρ = −0,15 behält. Die Basis steht seit dem 19.11.: `npm run ligen`,
 Regeln in MESSLAUF.md, Abschnitt „Mehrliga-Messbasis“.
 
+**Stand 09.12.2026: Messplan 3, Teil A gerechnet** (MESSLAUF.md, `npm run matrixform`, nur
+Entwicklung, Holdout zu):
+
+- Gewählt ist **Dixon-Coles ohne Eingriff ins 0:0** (F2a). Die Korrektur bleibt für 1:0, 0:1 und
+  1:1, mit ρ je Liga (Bundesliga −0,21, sonst −0,04 bis −0,08).
+- Im exakten Ergebnis ist das gepoolt +0,0026\*\* besser als der Kandidat, in allen fünf Ligen
+  positiv. Der 1X2 bleibt gleich, der Gewinn liegt innerhalb des Ausgangs.
+- Mit eigenem Parameter für das 0:0 schätzen alle fünf Ligen ihn nahe 0. Das 0:0 will also gar
+  keinen Eingriff.
+- In der Bundesliga sinkt das 0:0 von 7,2 auf 5,8 % (beobachtet 5,5 %).
+- Nachträglich, ohne Entscheidungskraft: Im LogLoss kommt in der Bundesliga der größere Teil des
+  Gewinns daher, dass F2a nebenbei das Torniveau hebt. Der Kandidat sagt dort 2,92 Tore je Spiel
+  voraus, gefallen sind 3,05 (MESSLAUF.md, Nächste Fragen, Punkt 5). Über das Niveau hinaus
+  bleiben in der Bundesliga +0,0008 (nicht signifikant), über fünf Ligen +0,0022\*\*. Das 0:0
+  selbst richtet dagegen die Matrixform: Die Anhebung allein senkt es nur von 7,2 auf 6,9 %.
+- Teil B ist am 09.12. festgelegt (MESSLAUF.md, „Teil B: der festgelegte Plan“): die vier
+  anderen Ligen, Holdout 2023–25, F2a mit den eingefrorenen ρ gegen den Kandidaten,
+  `npm run matrixform-teil-b`.
+
 ---
 
 ## Abgeschlossen

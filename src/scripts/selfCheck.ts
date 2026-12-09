@@ -83,10 +83,37 @@ import {
   shotsOnTargetFormProvider,
 } from "../eval/leagueBacktest";
 import {
+  F0_PARAMS,
+  MESSPLAN_3_FROZEN_RHO,
+  MESSPLAN_3_HOLDOUT_BENCHMARK,
+  MESSPLAN_3_HOLDOUT_LEAGUES,
+  NU_GRID,
+  RHO00_GRID,
+  RHO_GRID,
+  buildFormMatrix,
+  f2aParams,
+  buildMatrixFromMarginals,
+  candidateFormCases,
+  comPoissonMarginal,
+  fastCase,
+  fastScoreProb,
+  formMetrics,
+  formPipelineMatrix,
+  gridFor,
+  marginalFor,
+  marginalMean,
+  marginalVariance,
+  poissonMarginal,
+  type FormCase,
+  type MatrixFormName,
+  type MatrixFormParams,
+} from "../eval/matrixForms";
+import {
   CANDIDATE_2027,
   CANDIDATE_FINGERPRINT,
   candidateFingerprint,
   candidateMatrix,
+  candidateModelOptions,
   outcomeBaseRate,
   ratioFormLambdas,
   type CandidateConfig,
@@ -3821,6 +3848,176 @@ section("Mehrliga-Messbasis", () => {
     const source = readFileSync(join(process.cwd(), file), "utf-8");
     check(() => assert.ok(!/\/leagues["']|leagueBacktest/.test(source), `${file} benutzt die Mehrliga-Messbasis`));
   }
+});
+
+// ---------------------------------------------------------------------------
+
+section("Matrixformen (Messplan 3)", () => {
+  // Messplan 3 vergleicht Matrixformen auf der Pipeline des Kandidaten (src/eval/matrixForms.ts).
+  // Gemessen wird nur dann die Matrixform, wenn F0 genau der Kandidat ist, wenn der schnelle Weg
+  // der Schaetzung genau der volle ist und wenn nichts davon in eine Vorhersage gelangt.
+
+  // 1. F0 ist bitgleich mit buildDixonColesMatrix ...
+  for (const [lh, la] of [
+    [0.3, 0.2],
+    [1.35, 1.35],
+    [2.1, 0.9],
+    [0.8, 2.2],
+    [3.6, 0.7],
+    [4.8, 0.4],
+    [6.0, 0.9],
+  ]) {
+    const ours = buildFormMatrix(lh, la, F0_PARAMS).cells;
+    const production = buildDixonColesMatrix(lh, la, { rho: CANDIDATE_2027.rho }).cells;
+    check(() => assert.deepStrictEqual(ours, production, `F0 bei ${lh}:${la} weicht von buildDixonColesMatrix ab`));
+  }
+  // ... und weicht nur dort ab, wo das Original negativ wird (VERBESSERUNGEN.md, Punkt 20).
+  check(() => assert.ok(scoreProb(buildDixonColesMatrix(7, 0.9, { rho: -0.15 }), 0, 1) < 0, "das Original wird ab 6,67 negativ"));
+  check(() => assert.equal(scoreProb(buildFormMatrix(7, 0.9, F0_PARAMS), 0, 1), 0, "die Matrixformen setzen die Korrektur dort auf 0"));
+
+  // 2. Der ganze Weg mit F0 ist evaluateRun mit candidateRunSpec, Kennzahl fuer Kennzahl. Ein Fit an
+  //    der Saisongrenze genuegt: geprueft wird die Rechnung nach dem Fit.
+  const seasonContexts = buildContexts(["2021"], candidateModelOptions());
+  const official = evaluateRun(seasonContexts, candidateRunSpec());
+  const formCases = candidateFormCases(seasonContexts);
+  check(() => assert.equal(formCases.length, official.length, "andere Spielmenge als evaluateRun"));
+  check(() => assert.ok(formCases.length >= 300, `nur ${formCases.length} Spiele in der Bundesliga 2021`));
+  const mismatch: Record<string, number> = { Reihenfolge: -1, "exaktes Ergebnis": -1, "1X2-LogLoss": -1, RPS: -1, "Über/Unter": -1 };
+  formCases.forEach((c, i) => {
+    const ours = formMetrics(formPipelineMatrix(c, F0_PARAMS), c.actualHome, c.actualAway);
+    const theirs = official[i];
+    const flag = (name: string, same: boolean) => {
+      if (!same && mismatch[name] < 0) mismatch[name] = i;
+    };
+    flag("Reihenfolge", c.date === theirs.date && c.homeTeam === theirs.homeTeam);
+    flag("exaktes Ergebnis", ours.score === theirs.metrics.scoreLogLoss);
+    flag("1X2-LogLoss", ours.outcome === theirs.metrics.logLoss);
+    flag("RPS", ours.rps === theirs.metrics.rps);
+    flag("Über/Unter", ours.overUnder === theirs.metrics.totals?.logLoss);
+  });
+  for (const [name, index] of Object.entries(mismatch)) {
+    check(() => assert.equal(index, -1, `F0 gegen evaluateRun(candidateRunSpec): ${name} weicht ab Spiel ${index} ab`));
+  }
+
+  // 3. Der schnelle Weg der Schaetzung ist der volle Weg, in allen Varianten, an den Raendern der
+  //    Gitter, fuer jede der vier korrigierten Zellen und fuer ein Ergebnis ausserhalb der Matrix.
+  const probes: MatrixFormParams[] = [
+    F0_PARAMS,
+    { rho: -0.3, rho00: -0.3, nu: 1 },
+    { rho: 0.15, rho00: 0.15, nu: 1 },
+    { rho: -0.15, rho00: 0, nu: 1 },
+    { rho: -0.2, rho00: 0.3, nu: 1 },
+    { rho: -0.05, rho00: -0.3, nu: 1 },
+    { rho: -0.15, rho00: -0.15, nu: 0.7 },
+    { rho: -0.1, rho00: -0.1, nu: 1.5 },
+    { rho: 0.05, rho00: 0.05, nu: 1.12 },
+  ];
+  const synthetic: FormCase[] = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 1], [0, 3], [11, 0]].map(([h, a]) => ({
+    season: "2021",
+    date: "01/01/2022",
+    homeTeam: "Heim",
+    awayTeam: "Gast",
+    lambdaHome: 1.6,
+    lambdaAway: 1.1,
+    baseRate: { homeWinProb: 0.45, drawProb: 0.25, awayWinProb: 0.3 },
+    temperature: 1.25,
+    actualHome: h,
+    actualAway: a,
+  }));
+  let worst = 0;
+  let outsideOk = true;
+  for (const p of probes) {
+    for (const c of [...synthetic, ...formCases.slice(0, 60)]) {
+      const full = scoreProb(formPipelineMatrix(c, p), c.actualHome, c.actualAway);
+      const fast = fastScoreProb(fastCase(marginalFor(c.lambdaHome, p.nu), marginalFor(c.lambdaAway, p.nu), c), p.rho, p.rho00);
+      if (full === 0) outsideOk &&= fast === 0;
+      else worst = Math.max(worst, Math.abs(fast - full) / full);
+    }
+  }
+  check(() => assert.ok(worst < 1e-12, `schneller Weg weicht relativ um ${worst} vom vollen ab`));
+  check(() => assert.ok(outsideOk, "ein Ergebnis ausserhalb der Matrix hat im schnellen Weg Masse"));
+
+  // 4. Conway-Maxwell-Poisson: ν = 1 ist Poisson, sonst trifft θ den Mittelwert, r ist P(1)/P(0),
+  //    und ν > 1 streut enger als Poisson, ν < 1 weiter.
+  for (const lambda of [0.15, 0.8, 1.4, 2.5, 4.2]) {
+    const poisson = poissonMarginal(lambda);
+    check(() => assert.deepStrictEqual(comPoissonMarginal(lambda, 1).pmf, poisson.pmf, `ν = 1 ist nicht Poisson bei λ ${lambda}`));
+    for (const nu of [0.7, 0.9, 1.1, 1.5]) {
+      const m = comPoissonMarginal(lambda, nu);
+      check(() => closeTo(marginalMean(m.pmf), marginalMean(poisson.pmf), 1e-10, `Mittelwert bei λ ${lambda}, ν ${nu}`));
+      check(() => closeTo(m.pmf.reduce((s, x) => s + x, 0), 1, 1e-12, `Summe bei λ ${lambda}, ν ${nu}`));
+      check(() => closeTo(m.pmf[1] / m.pmf[0], m.rate, 1e-9 * m.rate, `r = P(1)/P(0) bei λ ${lambda}, ν ${nu}`));
+    }
+    check(() =>
+      assert.ok(marginalVariance(comPoissonMarginal(lambda, 1.2).pmf) < marginalVariance(poisson.pmf), `ν = 1,2 streut nicht enger bei λ ${lambda}`)
+    );
+    check(() =>
+      assert.ok(marginalVariance(comPoissonMarginal(lambda, 0.8).pmf) > marginalVariance(poisson.pmf), `ν = 0,8 streut nicht weiter bei λ ${lambda}`)
+    );
+  }
+
+  // 5. Mit ρ₀ = ρ laesst die Korrektur beide Randverteilungen unveraendert, mit r statt λ auch bei
+  //    Conway-Maxwell-Poisson. Mit eigenem ρ₀ gilt das nicht mehr; dann wird nur normiert.
+  for (const nu of [1, 0.8, 1.3]) {
+    const home = marginalFor(1.7, nu);
+    const away = marginalFor(1.1, nu);
+    const independent = buildMatrixFromMarginals(home, away, { rho: 0, rho00: 0, nu });
+    const corrected = buildMatrixFromMarginals(home, away, { rho: -0.15, rho00: -0.15, nu });
+    let shift = 0;
+    for (let k = 0; k <= independent.maxGoals; k++) {
+      let rowI = 0;
+      let rowC = 0;
+      let colI = 0;
+      let colC = 0;
+      for (let j = 0; j <= independent.maxGoals; j++) {
+        rowI += scoreProb(independent, k, j);
+        rowC += scoreProb(corrected, k, j);
+        colI += scoreProb(independent, j, k);
+        colC += scoreProb(corrected, j, k);
+      }
+      shift = Math.max(shift, Math.abs(rowI - rowC), Math.abs(colI - colC));
+    }
+    check(() => assert.ok(shift < 1e-14, `Randverteilung verschoben bei ν ${nu}: ${shift}`));
+  }
+
+  // 6. Die Gitter wie in MESSLAUF.md, und die Verschachtelung: F0 liegt in F1, F1 und F2a liegen
+  //    in F2, F1 liegt in F3.
+  check(() => assert.deepEqual([RHO_GRID.length, RHO_GRID[0], RHO_GRID[RHO_GRID.length - 1]], [46, -0.3, 0.15], "ρ-Gitter"));
+  check(() => assert.deepEqual([RHO00_GRID.length, RHO00_GRID[0], RHO00_GRID[RHO00_GRID.length - 1]], [61, -0.3, 0.3], "ρ₀-Gitter"));
+  check(() => assert.deepEqual([NU_GRID.length, NU_GRID[0], NU_GRID[NU_GRID.length - 1]], [81, 0.7, 1.5], "ν-Gitter"));
+  const inGrid = (form: MatrixFormName, p: MatrixFormParams) =>
+    gridFor(form).some((q) => q.rho === p.rho && q.rho00 === p.rho00 && q.nu === p.nu);
+  check(() => assert.ok(inGrid("F1", F0_PARAMS), "F0 liegt nicht im Gitter von F1"));
+  check(() => assert.ok(gridFor("F1").every((p) => inGrid("F2", p)), "F1 liegt nicht in F2"));
+  check(() => assert.ok(gridFor("F2a").every((p) => inGrid("F2", p)), "F2a liegt nicht in F2"));
+  check(() => assert.ok(gridFor("F1").every((p) => inGrid("F3", p)), "F1 liegt nicht in F3"));
+
+  // 7. Nichts davon im Vorhersageweg oder im Kandidaten.
+  for (const file of [
+    "src/model/predictPipeline.ts",
+    "src/model/livePipeline.ts",
+    "src/model/candidate.ts",
+    "src/scripts/forwardLog.ts",
+    "src/scripts/predict.ts",
+    "src/scripts/kickoffSnapshot.ts",
+    "src/data/displayPredictions.ts",
+    "src/app/api/predictions/route.ts",
+  ]) {
+    const source = readFileSync(join(process.cwd(), file), "utf-8");
+    check(() => assert.ok(!/matrixForms/.test(source), `${file} benutzt die Matrixformen aus Messplan 3`));
+  }
+
+  // 8. Teil B: nur die vier anderen Ligen (die Bundesliga-Testsaisons gehoeren Messplan 2), mit den
+  //    eingefrorenen ρ aus dem Gitter von F2a und dem Marktmittel als Messlatte. Teil A oeffnet
+  //    keinen Holdout.
+  check(() => assert.deepEqual([...MESSPLAN_3_HOLDOUT_LEAGUES], ["E0", "SP1", "I1", "F1"], "Teil B laeuft nur in den vier anderen Ligen"));
+  for (const code of MESSPLAN_3_HOLDOUT_LEAGUES) {
+    const p = f2aParams(MESSPLAN_3_FROZEN_RHO[code]);
+    check(() => assert.ok(inGrid("F2a", p), `eingefrorenes ρ von ${code} liegt nicht im Gitter von F2a`));
+  }
+  check(() => assert.equal(MESSPLAN_3_HOLDOUT_BENCHMARK, "marketAverageClose", "Messlatte des Holdouts"));
+  const teilA = readFileSync(join(process.cwd(), "src/scripts/matrixForm.ts"), "utf-8");
+  check(() => assert.ok(!/holdoutPlan|LEAGUE_HOLDOUT_SEASONS/.test(teilA), "Teil A (npm run matrixform) oeffnet den Holdout"));
 });
 
 // ---------------------------------------------------------------------------
