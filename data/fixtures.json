@@ -1152,24 +1152,6 @@
     "matchday": 22
   },
   {
-    "homeTeam": "Leverkusen",
-    "awayTeam": "Mainz",
-    "date": "2027-02-20T15:30:00",
-    "matchday": 22
-  },
-  {
-    "homeTeam": "M'gladbach",
-    "awayTeam": "FC Koln",
-    "date": "2027-02-20T15:30:00",
-    "matchday": 22
-  },
-  {
-    "homeTeam": "Hamburg",
-    "awayTeam": "Hoffenheim",
-    "date": "2027-02-20T15:30:00",
-    "matchday": 22
-  },
-  {
     "homeTeam": "Werder Bremen",
     "awayTeam": "Dortmund",
     "date": "2027-02-20T15:30:00",
@@ -1185,6 +1167,24 @@
     "homeTeam": "Ein Frankfurt",
     "awayTeam": "RB Leipzig",
     "date": "2027-02-20T18:30:00",
+    "matchday": 22
+  },
+  {
+    "homeTeam": "M'gladbach",
+    "awayTeam": "FC Koln",
+    "date": "2027-02-21T15:30:00",
+    "matchday": 22
+  },
+  {
+    "homeTeam": "Hamburg",
+    "awayTeam": "Hoffenheim",
+    "date": "2027-02-21T17:30:00",
+    "matchday": 22
+  },
+  {
+    "homeTeam": "Leverkusen",
+    "awayTeam": "Mainz",
+    "date": "2027-02-21T19:30:00",
     "matchday": 22
   },
   {
