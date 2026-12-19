@@ -972,15 +972,9 @@
     "matchday": 18
   },
   {
-    "homeTeam": "Bayern Munich",
-    "awayTeam": "Schalke 04",
-    "date": "2027-01-30T15:30:00",
-    "matchday": 19
-  },
-  {
-    "homeTeam": "Dortmund",
-    "awayTeam": "Hoffenheim",
-    "date": "2027-01-30T15:30:00",
+    "homeTeam": "Augsburg",
+    "awayTeam": "Ein Frankfurt",
+    "date": "2027-01-29T20:30:00",
     "matchday": 19
   },
   {
@@ -996,26 +990,8 @@
     "matchday": 19
   },
   {
-    "homeTeam": "Augsburg",
-    "awayTeam": "Ein Frankfurt",
-    "date": "2027-01-30T15:30:00",
-    "matchday": 19
-  },
-  {
     "homeTeam": "Mainz",
     "awayTeam": "Hamburg",
-    "date": "2027-01-30T15:30:00",
-    "matchday": 19
-  },
-  {
-    "homeTeam": "Union Berlin",
-    "awayTeam": "Leverkusen",
-    "date": "2027-01-30T15:30:00",
-    "matchday": 19
-  },
-  {
-    "homeTeam": "FC Koln",
-    "awayTeam": "Stuttgart",
     "date": "2027-01-30T15:30:00",
     "matchday": 19
   },
@@ -1027,8 +1003,32 @@
   },
   {
     "homeTeam": "Bayern Munich",
-    "awayTeam": "Elversberg",
-    "date": "2027-02-06T15:30:00",
+    "awayTeam": "Schalke 04",
+    "date": "2027-01-30T18:30:00",
+    "matchday": 19
+  },
+  {
+    "homeTeam": "Union Berlin",
+    "awayTeam": "Leverkusen",
+    "date": "2027-01-31T15:30:00",
+    "matchday": 19
+  },
+  {
+    "homeTeam": "Dortmund",
+    "awayTeam": "Hoffenheim",
+    "date": "2027-01-31T17:30:00",
+    "matchday": 19
+  },
+  {
+    "homeTeam": "FC Koln",
+    "awayTeam": "Stuttgart",
+    "date": "2027-01-31T19:30:00",
+    "matchday": 19
+  },
+  {
+    "homeTeam": "Werder Bremen",
+    "awayTeam": "FC Koln",
+    "date": "2027-02-05T20:30:00",
     "matchday": 20
   },
   {
@@ -1056,28 +1056,34 @@
     "matchday": 20
   },
   {
-    "homeTeam": "Hamburg",
-    "awayTeam": "RB Leipzig",
-    "date": "2027-02-06T15:30:00",
-    "matchday": 20
-  },
-  {
-    "homeTeam": "Werder Bremen",
-    "awayTeam": "FC Koln",
-    "date": "2027-02-06T15:30:00",
-    "matchday": 20
-  },
-  {
     "homeTeam": "Schalke 04",
     "awayTeam": "Union Berlin",
     "date": "2027-02-06T15:30:00",
     "matchday": 20
   },
   {
+    "homeTeam": "Hamburg",
+    "awayTeam": "RB Leipzig",
+    "date": "2027-02-06T18:30:00",
+    "matchday": 20
+  },
+  {
+    "homeTeam": "Bayern Munich",
+    "awayTeam": "Elversberg",
+    "date": "2027-02-07T15:30:00",
+    "matchday": 20
+  },
+  {
     "homeTeam": "Paderborn",
     "awayTeam": "Dortmund",
-    "date": "2027-02-06T15:30:00",
+    "date": "2027-02-07T17:30:00",
     "matchday": 20
+  },
+  {
+    "homeTeam": "Elversberg",
+    "awayTeam": "Schalke 04",
+    "date": "2027-02-12T20:30:00",
+    "matchday": 21
   },
   {
     "homeTeam": "Dortmund",
@@ -1098,18 +1104,6 @@
     "matchday": 21
   },
   {
-    "homeTeam": "Freiburg",
-    "awayTeam": "Ein Frankfurt",
-    "date": "2027-02-13T15:30:00",
-    "matchday": 21
-  },
-  {
-    "homeTeam": "Augsburg",
-    "awayTeam": "Werder Bremen",
-    "date": "2027-02-13T15:30:00",
-    "matchday": 21
-  },
-  {
     "homeTeam": "Mainz",
     "awayTeam": "M'gladbach",
     "date": "2027-02-13T15:30:00",
@@ -1124,14 +1118,26 @@
   {
     "homeTeam": "FC Koln",
     "awayTeam": "Hamburg",
-    "date": "2027-02-13T15:30:00",
+    "date": "2027-02-13T18:30:00",
     "matchday": 21
   },
   {
-    "homeTeam": "Elversberg",
-    "awayTeam": "Schalke 04",
-    "date": "2027-02-13T15:30:00",
+    "homeTeam": "Augsburg",
+    "awayTeam": "Werder Bremen",
+    "date": "2027-02-14T15:30:00",
     "matchday": 21
+  },
+  {
+    "homeTeam": "Freiburg",
+    "awayTeam": "Ein Frankfurt",
+    "date": "2027-02-14T17:30:00",
+    "matchday": 21
+  },
+  {
+    "homeTeam": "Schalke 04",
+    "awayTeam": "Freiburg",
+    "date": "2027-02-19T20:30:00",
+    "matchday": 22
   },
   {
     "homeTeam": "Bayern Munich",
@@ -1148,12 +1154,6 @@
   {
     "homeTeam": "Leverkusen",
     "awayTeam": "Mainz",
-    "date": "2027-02-20T15:30:00",
-    "matchday": 22
-  },
-  {
-    "homeTeam": "Ein Frankfurt",
-    "awayTeam": "RB Leipzig",
     "date": "2027-02-20T15:30:00",
     "matchday": 22
   },
@@ -1176,15 +1176,15 @@
     "matchday": 22
   },
   {
-    "homeTeam": "Schalke 04",
-    "awayTeam": "Freiburg",
+    "homeTeam": "Elversberg",
+    "awayTeam": "Union Berlin",
     "date": "2027-02-20T15:30:00",
     "matchday": 22
   },
   {
-    "homeTeam": "Elversberg",
-    "awayTeam": "Union Berlin",
-    "date": "2027-02-20T15:30:00",
+    "homeTeam": "Ein Frankfurt",
+    "awayTeam": "RB Leipzig",
+    "date": "2027-02-20T18:30:00",
     "matchday": 22
   },
   {
