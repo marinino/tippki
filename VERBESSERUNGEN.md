@@ -211,20 +211,6 @@ seit heute in `npm run predict` (Zeile „ohne Form").
   Kräfteverhältnis, nichts über die Toranzahl.
 - Die Klammer B1 läuft im Sommer als Alternative mit, unter Holm.
 
-### 8. Der `configHash` sieht die Logik der Modellseite nur per Handzähler
-
-`src/model/pipelineConfig.ts`, `src/model/xgForm.ts`
-
-Stufe 1 ist seit dem 18.11. erledigt (siehe Abgeschlossen, „Hash-Anker“): `MODEL_LOGIC_VERSION`
-steht verankert im Hash und wird bei jeder Logikreparatur von Hand hochgezählt. Ein
-Handzähler hält aber nur, solange jemand daran denkt.
-
-**Offen, Stufe 2:** ein Verhaltensabdruck wie beim LLM-Layer. `buildDixonColesMatrix`,
-`applyOutcomeTemperature` und `baseLambdas` lassen sich auf festen Eingaben rechnen und
-hashen. `computeXgForm` liest Dateien und braucht dafür erst eine injizierbare
-Datenquelle. Wird der Abdruck neu aufgenommen, gehört er verankert in den Hash wie die
-anderen Felder vom 18.11., sonst schneidet allein das Aufnehmen das Log.
-
 ### 15. Ein Rückkehrer gilt als bekannt und wird zum Ligadurchschnitt gezogen, nicht zum Aufsteiger [eingefroren]
 
 `src/model/predictMatch.ts:31-34`, `src/model/teamStrength.ts:344`, `PRODUCTION_MODEL_OPTIONS`
@@ -490,6 +476,20 @@ Saison teilt das Vorwärts-Log, und keine der beiden Hälften reicht dann für e
 
 ## Abgeschlossen
 
+### 8 (Stufe 2). Ein Verhaltensabdruck bewacht die Modelllogik
+
+`MODEL_LOGIC_VERSION` (Stufe 1, siehe „Hash-Anker“) ist ein Handzähler und hält nur, solange
+jemand daran denkt. Seit dem 27.12. rechnet selfCheck den ganzen Vorhersageweg auf festen
+Spielen der abgeschlossenen Saisons durch: Fit, Formkurve, Matrix, Temperatur und
+Spielkontext, für beide Live-Pipelines (`src/checks/logikAbdruck.ts`). Rechnet die Logik bei
+gleichen Hashes anders, schlägt `npm run check` an und nennt den Ausweg.
+
+- Der Abdruck steht **nicht** im `configHash`, das Log bleibt also ungeschnitten.
+- Neue Ergebnisse bewegen ihn nicht. Geänderte alte Daten meldet eine eigene Prüfung, damit
+  sie nicht wie eine Logikänderung aussehen.
+- Eine injizierbare Datenquelle für `computeXgForm` war dafür nicht nötig, der eingefrorene
+  Code blieb unberührt.
+
 ### 12 (mit 3). Was bei Anpfiff dastand, bleibt für immer
 
 Die Route rechnete jede Partie bei jedem Aufruf neu, auch längst gespielte, mit allen bis
@@ -629,7 +629,7 @@ Dazu:
   „`MODEL_LOGIC_VERSION` hochzählen“ aufgenommen.
 
 Zur nächsten Saison, wenn ohnehin geschnitten wird, dürfen die Felder regulär in die Liste
-in `configHash` wandern, und der Anker entfällt. Offen bleibt Stufe 2 von Punkt 8.
+in `configHash` wandern, und der Anker entfällt. Stufe 2 von Punkt 8 ist seit dem 27.12. umgesetzt (oben).
 
 ### 14. Ein zuverlässiger Auslöser statt GitHubs Zeitplan
 

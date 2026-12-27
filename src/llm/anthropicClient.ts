@@ -5,7 +5,7 @@
 // Die Buchmacherquoten preisen Verletzungen, Aufstellungen, Belastung und Motivation
 // bereits ein -- das ist buchstaeblich die Aufgabe des Marktes, und er erledigt sie mit
 // besserer Information als ein websuchendes Sprachmodell. Der Marktabstand des Modells
-// betraegt 0.0063 RPS, und `npm run market-gap` zeigt: in den Faellen, in denen Modell und
+// betraegt 0.0063 RPS, und gemessen ist: in den Faellen, in denen Modell und
 // Markt auseinanderliegen, hat systematisch der Markt recht. Dieser Layer greift genau die
 // Informationsluecke an, die dafuer verantwortlich ist -- aber mit einer schlechteren
 // Informationsbasis als der Markt.

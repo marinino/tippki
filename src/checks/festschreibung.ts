@@ -60,6 +60,7 @@ import {
 } from "../model/scoreMatrix";
 import { outcomeOf, type OutcomeProbs } from "../eval/metrics";
 import { check, closeTo, section } from "./harness";
+import { inputFingerprint, modelLogicFingerprint } from "./logikAbdruck";
 
 section("Konfigurations-Hash", () => {
   // Der Hash steht in jeder Zeile des Vorwaerts-Logs und entscheidet, welche Vorhersagen
@@ -253,6 +254,35 @@ section("Konfigurations-Hash", () => {
       llmMappingCoverageFingerprint(),
       llmMappingFingerprint(),
       "der breite Abdruck ist nicht bloss der alte"
+    )
+  );
+});
+
+// Verhaltensabdruck je Stand der beiden Live-Hashes. Eine bestehende Zeile nie aendern: eine
+// neue Logik braucht MODEL_LOGIC_VERSION + 1, damit neue Hashes und hier eine neue Zeile
+// (SAISONBETRIEB.md, "Sonderfall: ein echter Fehler").
+const LOGIC_FINGERPRINTS: Record<string, string> = {
+  "3cc0ddad|59ddd123": "7fd35542",
+};
+// Die Spiele, auf denen der Abdruck rechnet (abgeschlossene Saisons bis 2025/26).
+const LOGIC_INPUT_FINGERPRINT = "15d343b9";
+
+section("Modelllogik: Verhaltensabdruck", () => {
+  // Zuerst die Eingaben. Schlaegt nur das an, wurden alte Ergebnisse oder xG-Werte geaendert,
+  // nicht die Logik. War das Absicht, beide Abdruecke neu aufnehmen, ohne Zaehler.
+  check(() =>
+    assert.equal(
+      inputFingerprint(),
+      LOGIC_INPUT_FINGERPRINT,
+      "Daten einer abgeschlossenen Saison haben sich geaendert (data/D1_*.csv oder xg_bundesliga.json)"
+    )
+  );
+  check(() =>
+    assert.equal(
+      modelLogicFingerprint(),
+      LOGIC_FINGERPRINTS[`${FROZEN_CONFIG_HASH}|${KANDIDAT_CONFIG_HASH}`],
+      "die Modelllogik rechnet anders als unter diesen configHashes festgehalten. Versehen: " +
+        "zuruecknehmen. Reparatur: MODEL_LOGIC_VERSION erhoehen (SAISONBETRIEB.md, Sonderfall)"
     )
   );
 });

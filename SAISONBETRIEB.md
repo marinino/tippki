@@ -709,8 +709,10 @@ rechnet — nicht „suboptimal", sondern falsch —, wird es repariert. Dann gi
    Eine Reparatur an der *Logik* der Modellseite (`xgForm.ts`, `teamStrength.ts`,
    `predictMatch.ts`, `scoreMatrix.ts`, `predictPipeline.ts`) sieht der Hash nicht. Dann
    `MODEL_LOGIC_VERSION` in [pipelineConfig.ts](src/model/pipelineConfig.ts) um eins
-   erhöhen, im selben Commit wie die Reparatur.
-3. `FROZEN_CONFIG_HASH` auf den neuen Hash setzen (selfCheck schlägt sonst an) und hier
+   erhöhen, im selben Commit wie die Reparatur. Vergisst man das, schlägt seit dem
+   27.12.2026 der selfCheck an („Modelllogik: Verhaltensabdruck“). Nach dem Hochzählen
+   gehört dort eine neue Zeile in `LOGIC_FINGERPRINTS`, die alte bleibt stehen.
+3. `FROZEN_CONFIG_HASH` und `KANDIDAT_CONFIG_HASH` auf die neuen Hashes setzen (selfCheck schlägt sonst an) und hier
    unter „Vorgefallen“ festhalten, ab welchem Spieltag er gilt.
 4. Im Log stehen ab da zwei Gruppen. `forward-eval` wertet sie getrennt aus. Nicht `--pool`
    benutzen, um das zu übertünchen.
