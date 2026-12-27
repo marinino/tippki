@@ -348,8 +348,9 @@ entscheidet nur auf der Bundesliga):
 3. Torschuss-Form zusätzlich zur xG-Form in der Bundesliga.
 4. xG für die vier anderen Ligen (Understat), damit Fit-Ziel und Form dort dieselben sind wie in
    der Bundesliga. Dafür braucht es einen Download.
-5. Das Torniveau des Kandidaten in der Bundesliga. Aufgefallen am 09.12.2026 nach dem Lauf zu
-   Messplan 3: Der Kandidat sagt 2,92 Tore je Spiel voraus, gefallen sind 3,05.
+5. Das Torniveau des Kandidaten in der Bundesliga. Seit dem 27.12.2026 festgelegt als Messplan 4,
+   siehe unten. Aufgefallen am 09.12.2026 nach dem Lauf zu Messplan 3: Der Kandidat sagt 2,92 Tore
+   je Spiel voraus, gefallen sind 3,05.
    - Ein Teil kommt von der Trägheit des Fits. Schon der Fit auf Tore ohne Form liegt bei 2,98.
    - Ein Teil kommt vom xG-Anteil im Fit, der die Torerwartung auf 2,94 senkt.
    - Die Produktion liegt bei 3,08. Das ist kein Gegenbeleg: Ihre Form bläht die Torsumme auf
@@ -695,3 +696,128 @@ hat er 4.338 von 4.338 Spielen, alle mit Marktmittel.
   Bundesliga zusammen mit dem Torniveau schätzt (Nächste Fragen, Punkt 5).
 - Am Kandidaten 2027/28 ändert das nichts.
 - Der Holdout der vier Ligen ist für diese Frage verbraucht.
+
+---
+
+# Messplan 4: das Torniveau
+
+Festgelegt am **27.12.2026**, vor dem ersten Lauf. Das ist Frage 5 der Mehrliga-Messbasis.
+
+Teil A regelt die Entwicklung, 2016/17 bis 2022/23. Teil B, die Bestätigung, ist noch nicht
+festgelegt.
+
+## Die Frage
+
+Der Kandidat 2027/28 sagt in der Bundesliga 2,92 Tore je Spiel voraus, gefallen sind 3,05. In den
+vier anderen Ligen stimmt das Niveau: In Messplan 3 brachte eine Anhebung dort nichts. Drei
+Ursachen kommen in Frage:
+
+1. **xG zieht mit nach unten.** Der Kandidat fittet auf 50 % Tore und 50 % xG. Liegt xG im Mittel
+   unter den Toren, sinkt die Torerwartung mit.
+2. **Der Ridge zieht zum alten Niveau.** Er zieht jede Mannschaft zum Ligadurchschnitt, und der ist
+   das ungewichtete Mittel aller Spiele seit 2014.
+3. **Der Fit läuft einem Anstieg hinterher.** Er gewichtet mit 500 Tagen Halbwertszeit. Schneller
+   nachführen heißt aber, mehr Zufall mitzunehmen: Bei 90 Tagen zählen rund 110 Spiele, und daraus
+   ist das Torniveau nur auf etwa ± 5 % genau. Gesucht werden 4 %.
+
+Die ersten beiden sind Fehler der Konstruktion und lassen sich ohne freien Parameter beheben. Beim
+dritten ist offen, ob es überhaupt geht.
+
+**Warum die Frage dringender wird:** Seit Spieltag 9 kommt das xG der laufenden Saison nicht mehr
+von Understat, sondern aus Opta-Werten, die im Mittel rund 6 % niedriger liegen. Ursache 1 wächst
+dadurch mit jedem Spieltag.
+
+## Was schon bekannt ist
+
+Diese Daten sind für die Frage nicht frisch, und das gilt für alle:
+
+- **Entwicklung:** Eine Anhebung um 2,2 % brachte in der Bundesliga +0,0020\*\* im exakten Ergebnis
+  (Messplan 3, nachträglich angesehen). Daher kommt die Frage. Die Entwicklung dient deshalb nur der
+  Auswahl.
+- **Holdout der vier anderen Ligen:** Das Torniveau wurde am 09.12. gezeigt (beobachtet 2,75, F0
+  2,70, F2a 2,71). Für diese Frage ist er verbraucht.
+- **Bundesliga 2023 bis 2025:** gehört Messplan 2 und bleibt zu. Wie viele Tore in einer Saison
+  fielen, steht außerdem in jeder Zeitung. Ganz frisch ist eine Frage nach dem Torniveau auf
+  vergangenen Saisons nie.
+- **Der Versuch vom 19.11.** mit schneller nachgeführtem Niveau (90, 180 und 365 Tage) brachte nichts.
+  Gemessen wurde gegen die Produktion, deren Form die Torsumme aufbläht und den Fehler verdeckt.
+
+## Teil A: Entwicklung
+
+**Pipeline:** der Kandidat 2027/28 mit der bestätigten Matrixform F2a aus Messplan 3. Das ρ wird je
+Liga für jede Variante neu geschätzt, zusammen mit dem Niveau. Form, Temperatur und Fit bleiben.
+F2a ist die Grundlage, weil ein späterer Kandidat sie übernehmen soll.
+
+**Daten:** wie in Messplan 3, also alle fünf Ligen, 2016/17 bis 2022/23, walk-forward, nur Spiele mit
+Pinnacle-Schlussquote (12.679).
+
+**Varianten.** Alle ändern nur die Torsumme. Das Verhältnis der beiden Torerwartungen bleibt; ein
+eigener Faktor für Heim und Gast wäre eine Frage zum Heimvorteil. w ist das Zeitgewicht eines
+Trainingsspiels, λ die Torerwartung aus dem Fit. Jeder Faktor kommt nur aus Spielen vor dem Schnitt,
+wie der Fit selbst.
+
+| | Niveau | behebt | freie Werte |
+|---|---|---|---|
+| N0 | wie der Kandidat | nichts | keiner |
+| N1 | xG vor dem Mischen mal Σ w · Tore / Σ w · xG, w mit 500 Tagen | 1 | keiner |
+| N2 | nach dem Fit beide λ mal Σ w · Tore / Σ w · (λHeim + λGast), w mit 500 Tagen | 1 und 2 | keiner |
+| N3 | wie N2, aber w mit eigener Halbwertszeit H | 1, 2 und ein Stück von 3 | H |
+
+- Außerhalb der Bundesliga gibt es kein xG. N1 ist dort gleich N0.
+- H kommt aus 90, 180, 365, 500, 730 und 1.095 Tagen. Es ist ein Wert für alle fünf Ligen, damit
+  nicht jede Liga ihren eigenen Zufall lernt. H = 500 ist N2.
+- **Latte im Rückblick (K), keine Variante:** ein fester Faktor je Liga auf beide λ, 0,90 bis 1,15 in
+  Schritten von 0,005. K wird auch aus späteren Saisons geschätzt und kennt damit die Zukunft. Er
+  zeigt nur, wie viel hier überhaupt zu holen ist.
+
+**Schätzung und Bewertung** wie in Messplan 3: Maximum-Likelihood auf dem exakten Ergebnis durch die
+ganze Pipeline, ρ von −0,30 bis +0,15 in Schritten von 0,01. Jede der sieben Saisons wird mit Werten
+aus den sechs anderen vorhergesagt. Bei N3 gewinnt das H mit der größten Summe über alle fünf Ligen,
+jede mit ihrem besten ρ. Liegt ein Optimum am Rand, wird das berichtet, und das Gitter bleibt.
+
+**Kennzahlen** (je Spiel gepaart, N0 minus Variante, positiv heißt: die Variante ist besser;
+Bootstrap mit Standardseed):
+
+- **Primär:** LogLoss auf dem exakten Ergebnis in der Bundesliga.
+- **Daneben:** Über/Unter 2,5, 1X2-LogLoss, RPS und „beide treffen“, je Liga und gepoolt.
+- **Ohne Entscheidungskraft:**
+  - vorhergesagte und gefallene Tore je Spiel, je Liga und in der Bundesliga je Saison;
+  - die Faktoren aus N1 bis N3 und K;
+  - der Abstand zur Pinnacle-Schlussquote bei Über/Unter 2,5;
+  - dieselben Varianten mit der Matrix, die live rechnet (F0, ρ = −0,15);
+  - die gewählte Variante gegen den heutigen Kandidaten (F0 mit N0).
+
+## Entscheidungsregel für Teil A
+
+Eine Variante kommt in Frage, wenn alle vier Punkte gelten:
+
+1. In der Bundesliga ist sie im exakten Ergebnis besser als N0, einseitig p < 0,05.
+2. In den vier anderen Ligen zusammen ist sie dort nicht signifikant schlechter (zweiseitig
+   p < 0,05).
+3. 1X2-LogLoss und RPS sind nicht signifikant schlechter, weder in der Bundesliga noch gepoolt.
+4. In der Bundesliga liegen die vorhergesagten Tore je Spiel über alle sieben Saisons näher an den
+   gefallenen als bei N0.
+
+Es gewinnt die Variante mit dem größten Gewinn in der Bundesliga. Eine Variante mit weniger freien
+Werten geht vor, wenn ihr gepaarter Abstand zur besten kleiner ist als der Standardfehler dieses
+Abstands.
+
+**Kommt keine in Frage,** bleibt das Niveau, wie es ist, und ein späterer Kandidat übernimmt F2a mit
+dem ρ aus Messplan 3. Das ist gut möglich: F2a hebt die Torerwartung schon nebenbei von 2,92 auf 2,99,
+es ist also weniger zu holen als die +0,0020 von oben.
+
+Was herauskommt, ist eine Auswahl und kein Nachweis.
+
+## Teil B: Bestätigung, noch nicht festgelegt
+
+- Teil B wird nach dem Entwicklungslauf festgelegt und braucht die Entscheidung des Users.
+- Frische Bundesliga-Spiele gibt es für diese Frage erst in der Saison 2027/28.
+- Am Kandidaten 2027/28 ändert Messplan 4 nichts. Eine gewählte Variante würde Teil eines späteren
+  Kandidaten.
+
+## Ablauf und Sperren
+
+- `npm run torniveau` rechnet genau Teil A und öffnet keinen Holdout.
+- Der Code liegt nur in der Auswertung (`src/eval/goalLevel.ts` und das Skript).
+- Produktion, Kandidat und Live-Pipeline bleiben byte-gleich. selfCheck prüft das im Abschnitt
+  „Torniveau“.
