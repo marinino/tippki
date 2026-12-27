@@ -109,6 +109,25 @@ import {
   type MatrixFormParams,
 } from "../eval/matrixForms";
 import {
+  CONSTANT_GRID,
+  FIT_HALF_LIFE,
+  LEVEL_HALF_LIVES,
+  bestChoice,
+  chooseLevel,
+  fitWithScaledXg,
+  levelCase,
+  levelCriteria,
+  levelFactors,
+  levelWeights,
+  measurePerBlock,
+  xgScale,
+  type LevelCase,
+  type LevelEvidence,
+  type LevelVariant,
+  type ModelBuilder,
+  type PairedDistance,
+} from "../eval/goalLevel";
+import {
   CANDIDATE_2027,
   CANDIDATE_FINGERPRINT,
   candidateFingerprint,
@@ -4018,6 +4037,200 @@ section("Matrixformen (Messplan 3)", () => {
   check(() => assert.equal(MESSPLAN_3_HOLDOUT_BENCHMARK, "marketAverageClose", "Messlatte des Holdouts"));
   const teilA = readFileSync(join(process.cwd(), "src/scripts/matrixForm.ts"), "utf-8");
   check(() => assert.ok(!/holdoutPlan|LEAGUE_HOLDOUT_SEASONS/.test(teilA), "Teil A (npm run matrixform) oeffnet den Holdout"));
+});
+
+section("Torniveau (Messplan 4)", () => {
+  // Messplan 4 aendert am Kandidaten nur die Torsumme (src/eval/goalLevel.ts). Gemessen wird nur
+  // dann das Niveau, wenn N0 genau der Kandidat ist, wenn kein Faktor die Zukunft kennt und wenn
+  // nichts davon in eine Vorhersage gelangt.
+  const seasons = loadLeagueMatches("D1").filter((m) => m.season < "2017");
+  const train = seasons.filter((m) => m.season < "2016");
+  const english = loadLeagueMatches("E0").filter((m) => m.season < "2016");
+
+  // 1. xG mal 1 ist bitgleich der Fit des Kandidaten, und ohne xG bewirkt der Faktor nichts.
+  for (const [label, matches, scale] of [
+    ["Bundesliga, Faktor 1", train, 1],
+    ["Premier League, Faktor 1,2", english, 1.2],
+  ] as [string, typeof train, number][]) {
+    const candidate = buildLeagueModel(matches, candidateModelOptions());
+    const own = fitWithScaledXg(matches, scale);
+    check(() => assert.deepStrictEqual([...own.teams], [...candidate.teams], `${label}: andere Staerken als der Kandidat`));
+    check(() =>
+      assert.deepStrictEqual(
+        [own.avgHomeGoals, own.avgAwayGoals, own.promotedTeamDefault],
+        [candidate.avgHomeGoals, candidate.avgAwayGoals, candidate.promotedTeamDefault],
+        `${label}: anderer Ligaschnitt oder Aufsteigerwert`
+      )
+    );
+  }
+  check(() => assert.equal(xgScale(english), 1, "ohne xG gibt es nichts umzurechnen"));
+
+  // 2. Dieselben Zeitgewichte wie der Fit, und nach der Umrechnung gleich viel xG wie Tore.
+  for (const h of LEVEL_HALF_LIVES) {
+    check(() => assert.deepStrictEqual(levelWeights(train, h), exponentialTimeWeights(train, h), `Gewichte bei H = ${h}`));
+  }
+  const fitWeights = exponentialTimeWeights(train, 500);
+  let weightedGoals = 0;
+  let weightedXg = 0;
+  train.forEach((m, i) => {
+    const xg = lookupMatchXg(m.homeTeam, m.awayTeam, parseMatchDate(m.date))!;
+    weightedGoals += fitWeights[i] * (m.homeGoals + m.awayGoals);
+    weightedXg += fitWeights[i] * (xg.homeXG + xg.awayXG);
+  });
+  check(() => closeTo(xgScale(train) * weightedXg, weightedGoals, 1e-9 * weightedGoals, "N1 trifft die gewichtete Torsumme"));
+
+  // 3. Ein Fit nur auf Tore und ohne Ridge trifft das Niveau von selbst. Was der Faktor aus N2
+  //    ausgleicht, kommt also aus xG und Ridge, und danach ist nichts mehr uebrig.
+  const pure = buildLeagueModel(train, { halfLifeDays: 500 });
+  check(() => closeTo(levelFactors(pure, train, [500])[0], 1, 1e-9, "Tore ohne Ridge: Faktor 1"));
+  const candidate = buildLeagueModel(train, candidateModelOptions());
+  const [factor] = levelFactors(candidate, train, [FIT_HALF_LIFE]);
+  check(() => assert.ok(Math.abs(factor - 1) > 1e-4, "beim Kandidaten ist etwas auszugleichen, sonst prueft das hier nichts"));
+  const withFactor = (model: typeof candidate, f: number) => ({
+    ...model,
+    avgHomeGoals: model.avgHomeGoals * f,
+    avgAwayGoals: model.avgAwayGoals * f,
+  });
+  check(() => closeTo(levelFactors(withFactor(candidate, factor), train, [FIT_HALF_LIFE])[0], 1, 1e-12, "geeicht heisst: Faktor 1"));
+
+  // 4. Der kurze Weg (Faktor je Block merken, danach malnehmen) ist der lange (Faktor im Modell).
+  const run = (matches: typeof train) => (buildModel: ModelBuilder) =>
+    buildWalkForwardContexts(["2016"], candidateModelOptions(), matches, buildModel, "pinnacleClose");
+  const measured = measurePerBlock(run(seasons), () => 9, buildLeagueModel, (model, before) => levelFactors(model, before));
+  const h180 = LEVEL_HALF_LIVES.indexOf(180);
+  const explicit = run(seasons)((before, options) => {
+    const model = buildLeagueModel(before, options);
+    return withFactor(model, levelFactors(model, before)[h180]);
+  });
+  let worst = 0;
+  measured.contexts[0].contexts.forEach((ctx, i) => {
+    const f = measured.measured[0][i][h180];
+    const long = explicit[0].contexts[i];
+    worst = Math.max(worst, Math.abs((ctx.baseLambdaHome * f) / long.baseLambdaHome - 1), Math.abs((ctx.baseLambdaAway * f) / long.baseLambdaAway - 1));
+  });
+  check(() => assert.equal(measured.contexts[0].contexts.length, 306, "eine ganze Saison"));
+  check(() => assert.ok(worst < 1e-12, `Faktor je Block weicht relativ um ${worst} vom Modell mit Faktor ab`));
+  check(() =>
+    assert.throws(
+      () => measurePerBlock(run(seasons), () => 10, buildLeagueModel, () => 0),
+      /34 Fits, aber 31 Bloecke/,
+      "falsche Blockgroesse muss auffallen"
+    )
+  );
+
+  // 5. Kein Faktor kennt die Zukunft: ab Block 10 fallen drei Heimtore mehr, davor aendert sich nichts.
+  const cut = parseMatchDate(measured.contexts[0].contexts[90].date).getTime();
+  const tampered = seasons.map((m) => (parseMatchDate(m.date).getTime() >= cut ? { ...m, homeGoals: m.homeGoals + 3 } : m));
+  const factorsOf = (matches: typeof train) =>
+    measurePerBlock(run(matches), () => 9, buildLeagueModel, (model, before) => [xgScale(before), ...levelFactors(model, before)]).measured[0];
+  const honest = factorsOf(seasons);
+  const changed = factorsOf(tampered);
+  check(() => assert.deepStrictEqual(changed.slice(0, 90), honest.slice(0, 90), "ein Faktor kennt spaetere Spiele"));
+  check(() => assert.ok(changed[305].every((x, i) => x > honest[305][i]), "die Gegenprobe veraendert spaetere Faktoren nicht"));
+
+  // 6. Die Gitter wie in MESSLAUF.md.
+  check(() => assert.deepEqual([...LEVEL_HALF_LIVES], [90, 180, 365, 500, 730, 1095], "Halbwertszeiten"));
+  check(() => assert.equal(FIT_HALF_LIFE, 500, "N2 benutzt die Halbwertszeit des Fits"));
+  check(() => assert.deepEqual([CONSTANT_GRID.length, CONSTANT_GRID[0], CONSTANT_GRID[50]], [51, 0.9, 1.15], "Gitter von K"));
+  check(() => assert.ok(CONSTANT_GRID.includes(1), "K muss auch nichts tun koennen"));
+
+  // 7. Die Lagen: N0 ist der Kandidat, N2 ist N3 mit 500 Tagen, und alle lassen das Verhaeltnis.
+  const base: FormCase = {
+    season: "2016",
+    date: "01/09/2016",
+    homeTeam: "Heim",
+    awayTeam: "Gast",
+    lambdaHome: 1.6,
+    lambdaAway: 1.2,
+    baseRate: { homeWinProb: 0.45, drawProb: 0.25, awayWinProb: 0.3 },
+    temperature: 1.25,
+    actualHome: 2,
+    actualAway: 1,
+  };
+  const example: LevelCase = { base, scaledXg: { ...base, lambdaHome: 1.7 }, xgScale: 1.05, factors: [1.1, 1.08, 1.05, 1.02, 1.01, 0.99], marketOver: null };
+  check(() => assert.equal(levelCase(example, "N0"), base));
+  check(() => assert.equal(levelCase(example, "N1"), example.scaledXg));
+  check(() => assert.deepStrictEqual(levelCase(example, "N2"), levelCase(example, "N3", 3)));
+  check(() => closeTo(levelCase(example, "N2").lambdaHome, 1.6 * 1.02, 1e-15, "N2 nimmt den Faktor bei 500 Tagen"));
+  check(() => assert.equal(levelCase(example, "K", CONSTANT_GRID.indexOf(1)), base));
+  for (const scaled of [levelCase(example, "N3", 0), levelCase(example, "K", 40)]) {
+    check(() => closeTo(scaled.lambdaHome / scaled.lambdaAway, 1.6 / 1.2, 1e-14, "das Verhaeltnis bleibt"));
+  }
+
+  // 8. Die Schaetzung: eine Wahl fuer alle Ligen, das ρ je Liga, und die ausgelassene Saison zaehlt
+  //    nicht. Zwei Ligen, zwei Werte zur Wahl, zwei Saisons, drei ρ.
+  const ll = [
+    [
+      [Float64Array.of(-3, -1, -3), Float64Array.of(-9, -9, 0)],
+      [Float64Array.of(-2, -2, -4), Float64Array.of(-9, -9, -9)],
+    ],
+    [
+      [Float64Array.of(-5, -5, -5), Float64Array.of(-9, -9, -9)],
+      [Float64Array.of(-5, -5, -1), Float64Array.of(-9, -9, -9)],
+    ],
+  ];
+  check(() => assert.deepEqual(bestChoice(ll, 1), { choice: 1, rhoIndex: [0, 2] }, "ohne Saison 2: die gemeinsame Summe entscheidet, bei Gleichstand das erste ρ"));
+  check(() => assert.deepEqual(bestChoice([ll[0]], 1), { choice: 0, rhoIndex: [1] }, "Liga 1 allein waehlt anders"));
+  check(() => assert.deepEqual(bestChoice([ll[0]], null), { choice: 0, rhoIndex: [2] }, "mit beiden Saisons"));
+  const withoutLast = ll.map((league) => league.map((choice) => [choice[0], Float64Array.of(-7e5, 3e5, 1e6)]));
+  check(() => assert.deepEqual(bestChoice(withoutLast, 1), bestChoice(ll, 1), "die ausgelassene Saison hat Einfluss"));
+
+  // 9. Die Entscheidungsregel, Punkt fuer Punkt. p ist zweiseitig wie im Bootstrap.
+  const boot = (meanDiff: number, pValue: number) => ({ meanDiff, pValue, ciLow: 0, ciHigh: 0, iterations: 1, n: 1 });
+  const good = (name: LevelVariant, gain: number): LevelEvidence => ({
+    name,
+    scoreBundesliga: boot(gain, 0.02),
+    scoreOthers: boot(-0.0001, 0.6),
+    outcomeBundesliga: boot(-0.0001, 0.6),
+    outcomePooled: boot(0.0001, 0.6),
+    rpsBundesliga: boot(-0.0001, 0.6),
+    rpsPooled: boot(0, 1),
+    levelError: 0.02,
+  });
+  const criteria = (change: Partial<LevelEvidence>) => levelCriteria({ ...good("N1", 0.001), ...change }, -0.06);
+  check(() => assert.deepEqual(criteria({}), [true, true, true, true]));
+  check(() => assert.deepEqual(criteria({ scoreBundesliga: boot(0.001, 0.08) }), [true, true, true, true], "einseitig 0,04"));
+  check(() => assert.deepEqual(criteria({ scoreBundesliga: boot(0.001, 0.12) }), [false, true, true, true], "einseitig 0,06"));
+  check(() => assert.deepEqual(criteria({ scoreBundesliga: boot(-0.001, 0.01) }), [false, true, true, true], "falsche Richtung"));
+  check(() => assert.deepEqual(criteria({ scoreOthers: boot(-0.001, 0.04) }), [true, false, true, true]));
+  check(() => assert.deepEqual(criteria({ scoreOthers: boot(0.001, 0.04) }), [true, true, true, true], "besser ist kein Ausschluss"));
+  for (const key of ["outcomeBundesliga", "outcomePooled", "rpsBundesliga", "rpsPooled"] as const) {
+    check(() => assert.deepEqual(criteria({ [key]: boot(-0.001, 0.04) }), [true, true, false, true], key));
+  }
+  check(() => assert.deepEqual(criteria({ levelError: 0.07 }), [true, true, true, false], "uebers Ziel hinaus und weiter weg"));
+
+  const distances = (byName: Partial<Record<LevelVariant, PairedDistance>>) => (simple: LevelVariant) => byName[simple]!;
+  const three = [good("N1", 0.001), good("N2", 0.0015), good("N3", 0.0016)];
+  const far = { mean: 0.0006, standardError: 0.0005 };
+  const near = { mean: 0.0001, standardError: 0.0005 };
+  check(() => assert.equal(chooseLevel(three, -0.06, distances({ N1: far, N2: near })), "N2", "die einfachere, wenn der Abstand im Rauschen liegt"));
+  check(() => assert.equal(chooseLevel(three, -0.06, distances({ N1: far, N2: far })), "N3", "sonst die beste"));
+  check(() => assert.equal(chooseLevel(three, -0.06, distances({ N1: near, N2: near })), "N2", "unter gleich einfachen der groessere Gewinn"));
+  check(() =>
+    assert.equal(chooseLevel(three.slice(0, 2), -0.06, () => assert.fail("gleich viele freie Werte: kein Vorrang")), "N2")
+  );
+  check(() => assert.equal(chooseLevel([{ ...three[2], levelError: 0.09 }, three[0]], -0.06, distances({ N1: far })), "N1", "wer nicht in Frage kommt, zaehlt nicht"));
+  check(() => assert.equal(chooseLevel(three.map((e) => ({ ...e, levelError: 0.09 })), -0.06, distances({})), null));
+
+  // 10. Nichts davon im Vorhersageweg oder im Kandidaten, und kein Holdout.
+  for (const file of [
+    "src/model/predictPipeline.ts",
+    "src/model/livePipeline.ts",
+    "src/model/candidate.ts",
+    "src/model/teamStrength.ts",
+    "src/scripts/forwardLog.ts",
+    "src/scripts/predict.ts",
+    "src/scripts/kickoffSnapshot.ts",
+    "src/data/displayPredictions.ts",
+    "src/app/api/predictions/route.ts",
+  ]) {
+    const source = readFileSync(join(process.cwd(), file), "utf-8");
+    check(() => assert.ok(!/goalLevel/.test(source), `${file} benutzt das Torniveau aus Messplan 4`));
+  }
+  for (const file of ["src/scripts/goalLevel.ts", "src/eval/goalLevel.ts"]) {
+    const source = readFileSync(join(process.cwd(), file), "utf-8");
+    check(() => assert.ok(!/holdoutPlan|LEAGUE_HOLDOUT_SEASONS/.test(source), `${file} oeffnet den Holdout`));
+  }
 });
 
 // ---------------------------------------------------------------------------

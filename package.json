@@ -24,6 +24,7 @@
     "ligen": "tsx src/scripts/leagues.ts",
     "matrixform": "tsx src/scripts/matrixForm.ts",
     "matrixform-teil-b": "tsx src/scripts/matrixFormHoldout.ts",
+    "torniveau": "tsx src/scripts/goalLevel.ts",
     "walk-forward": "tsx src/scripts/walkForward.ts",
     "predict": "tsx src/scripts/predict.ts",
     "refresh-llm": "tsx src/scripts/refreshLlm.ts",
