@@ -5,7 +5,7 @@ import { fileURLToPath } from "url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // Next.js laedt .env.local automatisch fuer die Web-App (API-Routen). Eigenstaendige
-// tsx-Scripts (predict.ts, testOdds.ts, ...) laufen ausserhalb von Next, deshalb hier von Hand.
+// tsx-Scripts (predict.ts, forwardLog.ts, ...) laufen ausserhalb von Next, deshalb hier von Hand.
 export function loadEnvLocal(): void {
   const envPath = join(__dirname, "..", "..", ".env.local");
   if (!existsSync(envPath)) return;

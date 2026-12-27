@@ -7,8 +7,6 @@
 // drei Partien -- die Aufteilung und ihre Messwerte stehen in matchContext.ts. Gesucht
 // wird nur einmal, weil die Suche linear der Kostentreiber ist.
 
-import { readFileSync } from "fs";
-import { join } from "path";
 import { nextMatchdayOf, parseKickoff } from "../data/kickoff";
 import { FORWARD_SEASON } from "../eval/splits";
 import {
@@ -20,13 +18,7 @@ import {
 } from "./anthropicClient";
 import { EXTRACTION_BLOCK_SIZE } from "./matchContext";
 import { LLM_CACHE_VERSION, cacheKey, writeLlmCache, type LlmCacheFile } from "./llmCache";
-
-interface Fixture {
-  homeTeam: string;
-  awayTeam: string;
-  date: string;
-  matchday: number;
-}
+import { loadFixtures } from "../data/fixtures";
 
 export interface RefreshLlmSummary {
   matchday: number;
@@ -50,8 +42,7 @@ export async function refreshLlmContext(matchday?: number): Promise<RefreshLlmSu
     throw new Error("ANTHROPIC_API_KEY fehlt. In .env.local eintragen, dann erneut versuchen.");
   }
 
-  const fixturesPath = join(process.cwd(), "data", "fixtures.json");
-  const allFixtures: Fixture[] = JSON.parse(readFileSync(fixturesPath, "utf-8"));
+  const allFixtures = loadFixtures();
 
   const targetMatchday = matchday ?? nextMatchdayOf(allFixtures);
 

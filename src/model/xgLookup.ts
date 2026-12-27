@@ -47,10 +47,6 @@ function buildIndex(): Map<string, MatchXg> {
   return built;
 }
 
-export function clearXgLookupCache(): void {
-  index = null;
-}
-
 // null, wenn kein Namensmapping existiert oder das Spiel nicht in den xG-Daten steht.
 // Der Aufrufer muss dann auf echte Tore zurueckfallen -- lieber ein gemischter Datensatz
 // als ein stillschweigend uebersprungenes Spiel.

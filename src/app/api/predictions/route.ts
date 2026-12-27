@@ -14,6 +14,7 @@ import {
 } from "../../../data/displayPredictions";
 import { chooseDisplaySource, readKickoffSnapshots } from "../../../data/kickoffSnapshots";
 import type { Prediction } from "../../types";
+import { loadFixtures } from "../../../data/fixtures";
 
 function readForwardLog(): LoggedRow[] {
   const path = join(process.cwd(), "data", "forward_log.jsonl");
@@ -30,16 +31,8 @@ function readForwardLog(): LoggedRow[] {
     });
 }
 
-interface Fixture {
-  homeTeam: string;
-  awayTeam: string;
-  date: string;
-  matchday: number;
-}
-
 export async function GET(request: Request) {
-  const fixturesPath = join(process.cwd(), "data", "fixtures.json");
-  const allFixtures: Fixture[] = JSON.parse(readFileSync(fixturesPath, "utf-8"));
+  const allFixtures = loadFixtures();
 
   const logosPath = join(process.cwd(), "data", "teamLogos.json");
   const logosByTeam: Record<string, string> = JSON.parse(readFileSync(logosPath, "utf-8"));

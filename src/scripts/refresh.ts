@@ -14,11 +14,7 @@
 
 import { deriveSeasonFromDate } from "../data/loadMatches";
 import { refreshSeasonData } from "../data/refreshResults";
-
-function flag(name: string): string | undefined {
-  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : undefined;
-}
+import { flag } from "./args";
 
 const season = flag("season") ?? deriveSeasonFromDate(new Date());
 

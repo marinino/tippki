@@ -28,7 +28,6 @@ import {
   buildContexts,
   buildWalkForwardContexts,
   evaluateRun,
-  type MatchEvaluation,
   type RunSpec,
   type SeasonContexts,
 } from "../eval/backtestCore";
@@ -39,27 +38,8 @@ import {
   buildLeagueModel,
   type LeagueModelOptions,
 } from "../model/teamStrength";
-
-function flag(name: string): string | undefined {
-  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : undefined;
-}
-
-type Objective = "rps" | "logloss" | "score";
-
-const OBJECTIVES: Record<
-  Objective,
-  { label: string; pick: (e: MatchEvaluation) => number | null; of: (s: MetricSummary) => number }
-> = {
-  rps: { label: "1X2 RPS", pick: (e) => e.metrics.rps, of: (s) => s.rps },
-  logloss: { label: "1X2 LogLoss", pick: (e) => e.metrics.logLoss, of: (s) => s.logLoss },
-  score: { label: "Correct Score LogLoss", pick: (e) => e.metrics.scoreLogLoss, of: (s) => s.scoreLogLoss },
-};
-
-function parseObjective(raw?: string): Objective {
-  if (raw === "logloss" || raw === "score") return raw;
-  return "rps";
-}
+import { flag } from "./args";
+import { OBJECTIVES, parseObjective } from "../eval/objectives";
 
 const split: SplitName = flag("split") ? parseSplit(flag("split")) : "validation";
 const objective = parseObjective(flag("objective"));

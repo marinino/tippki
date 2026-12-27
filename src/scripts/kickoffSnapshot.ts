@@ -13,8 +13,6 @@
 // Keine Abrufe, kein Geld: gerechnet wird aus dem, was im Repo steht -- dasselbe, was die
 // gehostete Seite in diesem Moment rechnet.
 
-import { readFileSync } from "fs";
-import { join } from "path";
 import { parseKickoff } from "../data/kickoff";
 import type { LeagueModel } from "../model/teamStrength";
 import { configHash } from "../model/pipelineConfig";
@@ -28,15 +26,9 @@ import {
   snapshotDecision,
   snapshotKey,
 } from "../data/kickoffSnapshots";
+import { loadFixtures } from "../data/fixtures";
 
-interface Fixture {
-  homeTeam: string;
-  awayTeam: string;
-  date: string;
-  matchday: number;
-}
-
-const fixtures: Fixture[] = JSON.parse(readFileSync(join(process.cwd(), "data", "fixtures.json"), "utf-8"));
+const fixtures = loadFixtures();
 const now = new Date();
 const frozen = new Set(readKickoffSnapshots().map(snapshotKey));
 

@@ -27,8 +27,6 @@
 // egal was recherchiert wurde. Wer sie wieder einbauen will, braucht ein Argument, das
 // diese Tabelle schlaegt.
 
-import type { OutcomeProbs } from "../eval/metrics";
-import { buildDixonColesMatrix, outcomeMasses } from "../model/scoreMatrix";
 import { aggregateFactors, toLambdaExponents, type AggregatedDelta } from "./factMapping";
 import type { LlmMatchContext } from "./matchContext";
 
@@ -106,8 +104,4 @@ export function describeFactors(context: LlmMatchContext): string[] {
       f.certainty === "confirmed" ? "bestätigt" : f.certainty === "likely" ? "wahrscheinlich" : "gemeldet";
     return `${side}: ${f.subject} — ${f.note} (${certainty})`;
   });
-}
-
-export function outcomeProbsOf(lambdaHome: number, lambdaAway: number): OutcomeProbs {
-  return outcomeMasses(buildDixonColesMatrix(lambdaHome, lambdaAway));
 }

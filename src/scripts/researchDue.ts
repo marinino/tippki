@@ -9,18 +9,11 @@
 // hier nur Uhr, Dateisystem und Ausgabe. Die Trennung existiert, damit die Regel im
 // selfCheck gegen feste Zeitpunkte geprueft werden kann statt gegen "jetzt".
 
-import { appendFileSync, readFileSync } from "fs";
-import { join } from "path";
+import { appendFileSync } from "fs";
 import { parseKickoff } from "../data/kickoff";
 import { decideBaseLog, decideResearch, LEAD_MINUTES } from "../data/researchWindow";
 import { readLlmCache } from "../llm/llmCache";
-
-interface Fixture {
-  homeTeam: string;
-  awayTeam: string;
-  date: string;
-  matchday: number;
-}
+import { loadFixtures } from "../data/fixtures";
 
 function flag(name: string): string | undefined {
   const hit = process.argv.find((a) => a === `--${name}` || a.startsWith(`--${name}=`));
@@ -40,9 +33,7 @@ const force = flag("force") !== undefined;
 const preflight = flag("preflight") !== undefined;
 const requested = flag("matchday");
 
-const fixtures: Fixture[] = JSON.parse(
-  readFileSync(join(process.cwd(), "data", "fixtures.json"), "utf-8")
-);
+const fixtures = loadFixtures();
 const cache = readLlmCache();
 
 const decision = decideResearch({

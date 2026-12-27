@@ -3,7 +3,7 @@ import { readFileSync, rmSync, writeFileSync, existsSync } from "fs";
 import { join } from "path";
 import { OPENLIGADB_TO_OUR_NAME } from "./openligaTeamNames";
 import { clearMatchCache, parseCsvFile, seasonToFilenameSuffix, type Match } from "./loadMatches";
-import { refreshMarketOdds } from "./refreshMarketOdds";
+import { csvEscape, refreshMarketOdds } from "./refreshMarketOdds";
 import { pairOf } from "./datenstand";
 import { fillFromFootballData } from "./footballDataXg";
 import { fetchFotmobXgGaps, mergeFallbackXg, type XgMatch } from "./fotmobXg";
@@ -13,10 +13,10 @@ import {
   missingXgMatches,
   nachtragAnleitung,
   readXgNachtrag,
-  type FixtureRow,
   type MissingXg,
   type XgNachtragEntry,
 } from "./xgNachtrag";
+import type { Fixture } from "./fixtures";
 
 const DATA_DIR = join(process.cwd(), "data");
 const XG_PATH = join(DATA_DIR, "xg_bundesliga.json");
@@ -88,10 +88,6 @@ export interface ResultRow {
   FTHG: number | string;
   FTAG: number | string;
   FTR: string;
-}
-
-function csvEscape(value: string): string {
-  return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
 function matchKey(date: string, homeTeam: string, awayTeam: string): string {
@@ -380,7 +376,7 @@ function resultsOf(season: string): Match[] {
   return existsSync(path) ? parseCsvFile(path, season) : [];
 }
 
-function readFixtures(): FixtureRow[] {
+function readFixtures(): Fixture[] {
   const path = join(DATA_DIR, "fixtures.json");
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf-8")) : [];
 }
@@ -424,7 +420,7 @@ async function ensureXgCoverage(
   // Spielplan und Nachtragsdatei erst lesen, wenn etwas fehlt: ein Tippfehler in der Datei
   // soll keinen Lauf aufhalten, der sie gar nicht braucht. Sichtbar wird er trotzdem, denn
   // selfCheck prueft die Datei bei jedem npm test.
-  let fixtures: FixtureRow[] = [];
+  let fixtures: Fixture[] = [];
   let nachtrag: XgNachtragEntry[] = [];
 
   if (missing.length > 0) {

@@ -35,25 +35,15 @@ import { FORWARD_SEASON } from "../eval/splits";
 import { cacheKey, readLlmCache } from "../llm/llmCache";
 import { logDecision, logKey } from "../eval/forwardLogRules";
 import { describeXgGaps, xgCoverageGaps } from "../data/xgCoverage";
+import { flag } from "./args";
+import { loadFixtures } from "../data/fixtures";
 
 loadEnvLocal();
 
 const DATA_DIR = join(process.cwd(), "data");
 const LOG_PATH = join(DATA_DIR, "forward_log.jsonl");
 
-interface Fixture {
-  homeTeam: string;
-  awayTeam: string;
-  date: string;
-  matchday: number;
-}
-
-function flag(name: string): string | undefined {
-  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : undefined;
-}
-
-const allFixtures: Fixture[] = JSON.parse(readFileSync(join(DATA_DIR, "fixtures.json"), "utf-8"));
+const allFixtures = loadFixtures();
 
 const now = new Date();
 const nextMatchday = nextMatchdayOf(allFixtures, now);

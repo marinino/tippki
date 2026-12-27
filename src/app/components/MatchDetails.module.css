@@ -97,21 +97,6 @@
   color: var(--brass-dim);
 }
 
-.blocked {
-  color: var(--neg);
-}
-
-.odds {
-  display: inline-block;
-  margin-right: 14px;
-  white-space: nowrap;
-}
-
-.bookmaker {
-  color: var(--text-3);
-  margin-right: 5px;
-}
-
 /* Auf schmalen Schirmen kostet die feste Label-Spalte zu viel Breite -- dann stapeln
    Bezeichnung und Wert. */
 @media (max-width: 640px) {

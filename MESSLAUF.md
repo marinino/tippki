@@ -7,6 +7,10 @@ gemessen wird und wann ein Ergebnis zählt. Die Ergebnisse stehen darunter.
 
 ---
 
+> **Code entfernt am 27.12.2026.** Dieser Messlauf ist abgeschlossen, deshalb liegen
+> `npm run messlauf` und `src/scripts/messlauf.ts` nicht mehr im Projekt. Zurückholen lässt sich alles aus Commit `237276c`, zum Beispiel mit
+> `git show 237276c:<Pfad>`.
+
 ## Plan (festgelegt am 18.11.2026, vor dem ersten Lauf)
 
 **Daten.** Nur `VALIDATION_SEASONS` (2018 bis 2022). Die Testsaisons 2023 bis 2025 und die
@@ -376,6 +380,11 @@ Entwicklung messen, dann einmal auf dem Holdout bestätigen.
 
 # Messplan 3: eine Matrixform mit eigenem 0:0
 
+> **Code entfernt am 27.12.2026.** Messplan 3 ist abgeschlossen, deshalb liegen `npm run matrixform`,
+> `npm run matrixform-teil-b`, `src/eval/matrixForms.ts` und die zugehörigen Prüfungen
+> nicht mehr im Projekt. Zurückholen lässt sich alles aus Commit `237276c`, zum Beispiel mit
+> `git show 237276c:<Pfad>`.
+
 Festgelegt am **09.12.2026**, vor dem ersten Lauf. Das ist Frage 1 der Mehrliga-Messbasis und
 Punkt 22 in VERBESSERUNGEN.md.
 
@@ -701,6 +710,11 @@ hat er 4.338 von 4.338 Spielen, alle mit Marktmittel.
 ---
 
 # Messplan 4: das Torniveau
+
+> **Code entfernt am 27.12.2026.** Messplan 4 ist abgeschlossen, deshalb liegen `npm run torniveau`,
+> `src/eval/goalLevel.ts` und die zugehörigen Prüfungen
+> nicht mehr im Projekt. Zurückholen lässt sich alles aus Commit `237276c`, zum Beispiel mit
+> `git show 237276c:<Pfad>`.
 
 Festgelegt am **27.12.2026**, vor dem ersten Lauf. Das ist Frage 5 der Mehrliga-Messbasis.
 

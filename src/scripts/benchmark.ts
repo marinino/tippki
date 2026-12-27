@@ -24,11 +24,7 @@ import { BENCHMARK_LABELS, parseBenchmarkSource } from "../eval/benchmarkOdds";
 import { PRODUCTION_MODEL_OPTIONS, buildLeagueModel } from "../model/teamStrength";
 import { loadAllMatches } from "../data/loadMatches";
 import type { OutcomeProbs } from "../eval/metrics";
-
-function flag(name: string): string | undefined {
-  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : undefined;
-}
+import { flag } from "./args";
 
 const split: SplitName = flag("split") ? parseSplit(flag("split")) : "all";
 const source = parseBenchmarkSource(flag("benchmark"));

@@ -20,10 +20,9 @@ export async function GET(request: Request) {
   const variant = (params.get("variant") ?? "model") as VariantName;
   const benchmark = parseBenchmarkSource(params.get("benchmark"));
 
-  // includeEvaluations kostet keine zusaetzliche Rechenzeit -- die Auswertungen entstehen
-  // ohnehin, sie wurden bisher nur verworfen. Ueber die Leitung gehen davon nur die zehn
-  // Klassen des Reliability-Diagramms, nicht die 2448 Spiele.
-  const result = runBacktest({ split, variant, benchmark, includeEvaluations: true });
+  // Ueber die Leitung gehen von den Auswertungen nur die zehn Klassen des
+  // Reliability-Diagramms, nicht die 2448 Spiele.
+  const result = runBacktest({ split, variant, benchmark });
   const calibration = calibrationBins(
     result.evaluations.map((e) => ({ probs: e.probs, actual: e.actual }))
   );

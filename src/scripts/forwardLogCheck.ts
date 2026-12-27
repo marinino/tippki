@@ -30,11 +30,12 @@ import {
   missingSnapshotsAfterKickoff,
   readKickoffSnapshots,
 } from "../data/kickoffSnapshots";
+import { loadFixtures } from "../data/fixtures";
 
 const DATA_DIR = join(process.cwd(), "data");
 const LOG_PATH = join(DATA_DIR, "forward_log.jsonl");
 
-const fixtures = JSON.parse(readFileSync(join(DATA_DIR, "fixtures.json"), "utf-8"));
+const fixtures = loadFixtures();
 const entries = existsSync(LOG_PATH)
   ? readFileSync(LOG_PATH, "utf-8")
       .split("\n")

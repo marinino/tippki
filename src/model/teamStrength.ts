@@ -52,15 +52,12 @@ export interface FitOptions {
   // nachweislich bitgleich: der Faktor im Zaehler ist dann exakt 1 (MESSLAUF.md,
   // Konsistenzpruefung 3 und 4). Produktiv setzt sie niemand, solange der Freeze gilt.
   ridgeTargets?: ReadonlyMap<string, TeamStrength>;
-  trace?: boolean;
 }
 
 export interface FitDiagnostics {
   sweeps: number;
   converged: boolean;
-  finalLogLikelihood: number;
   maxParameterDelta: number;
-  logLikelihoodTrace: number[];
 }
 
 export interface FitResult {
@@ -165,7 +162,6 @@ export function fitPoissonModel(
   const expDefense = new Float64Array(n).fill(1);
   const scale = new Float64Array(n);
 
-  const trace: number[] = [];
   let sweeps = 0;
   let maxParameterDelta = Infinity;
   let converged = false;
@@ -207,10 +203,6 @@ export function fitPoissonModel(
       expDefense[i] = next;
     }
 
-    if (options.trace) {
-      trace.push(logLikelihoodFromExp(matches, homeIdx, awayIdx, expAttack, expDefense, avgHomeGoals, avgAwayGoals));
-    }
-
     if (maxParameterDelta < tolerance) {
       sweeps++;
       converged = true;
@@ -245,17 +237,7 @@ export function fitPoissonModel(
     diagnostics: {
       sweeps,
       converged,
-      finalLogLikelihood: logLikelihoodFromExp(
-        matches,
-        homeIdx,
-        awayIdx,
-        expAttack,
-        expDefense,
-        avgHomeGoals,
-        avgAwayGoals
-      ),
       maxParameterDelta,
-      logLikelihoodTrace: trace,
     },
   };
 }
@@ -327,46 +309,6 @@ export function exponentialTimeWeights(
   }
 
   return weights;
-}
-
-function logLikelihoodFromExp(
-  matches: Match[],
-  homeIdx: Int32Array,
-  awayIdx: Int32Array,
-  expAttack: Float64Array,
-  expDefense: Float64Array,
-  avgHomeGoals: number,
-  avgAwayGoals: number
-): number {
-  let logLikelihood = 0;
-  for (let m = 0; m < matches.length; m++) {
-    const h = homeIdx[m];
-    const a = awayIdx[m];
-    const lambdaHome = avgHomeGoals * expAttack[h] * expDefense[a];
-    const lambdaAway = avgAwayGoals * expAttack[a] * expDefense[h];
-    logLikelihood += -lambdaHome + matches[m].homeGoals * Math.log(lambdaHome);
-    logLikelihood += -lambdaAway + matches[m].awayGoals * Math.log(lambdaAway);
-  }
-  return logLikelihood;
-}
-
-export function poissonLogLikelihood(
-  matches: Match[],
-  teams: Map<string, TeamStrength>,
-  avgHomeGoals: number,
-  avgAwayGoals: number
-): number {
-  let logLikelihood = 0;
-  for (const m of matches) {
-    const home = teams.get(m.homeTeam);
-    const away = teams.get(m.awayTeam);
-    if (!home || !away) continue;
-    const lambdaHome = avgHomeGoals * Math.exp(home.attack) * Math.exp(away.defense);
-    const lambdaAway = avgAwayGoals * Math.exp(away.attack) * Math.exp(home.defense);
-    logLikelihood += -lambdaHome + m.homeGoals * Math.log(lambdaHome);
-    logLikelihood += -lambdaAway + m.awayGoals * Math.log(lambdaAway);
-  }
-  return logLikelihood;
 }
 
 const WEAKEST_TEAM_COUNT = 8;

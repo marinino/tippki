@@ -87,8 +87,6 @@ export interface PredictionContext {
   // Teamstaerke-Anteil, der in homeForm/awayForm mit r = 0.73 steckt.
   homeFormResidual: number;
   awayFormResidual: number;
-  homeIsEstimated: boolean;
-  awayIsEstimated: boolean;
   // Die Messlatte. Wird NIE in eine Vorhersage eingespeist, nur danebengelegt.
   benchmark: BenchmarkQuote | null;
 }
@@ -164,8 +162,6 @@ function makeContext(
     awayForm: away.form,
     homeFormResidual: home.residual,
     awayFormResidual: away.residual,
-    homeIsEstimated: base.homeIsEstimated,
-    awayIsEstimated: base.awayIsEstimated,
     benchmark: benchmarkQuote(match, benchmark),
   };
 }
@@ -185,8 +181,7 @@ export function buildContexts(
   seasons: string[],
   modelOptions: LeagueModelOptions = {},
   allMatches = loadAllMatches(),
-  // Injizierbar, damit der Konvergenz-Audit denselben Auswertungspfad mit dem alten
-  // Gradientenfit durchlaufen lassen kann. Sonst waere der Vergleich nicht gepaart.
+  // Injizierbar, damit selfCheck mitschreiben kann, welche Spiele jeder Fit gesehen hat.
   buildModel: (matches: Match[], options: LeagueModelOptions) => LeagueModel = buildLeagueModel,
   benchmark: BenchmarkSource = DEFAULT_BENCHMARK,
   formOf: FormProvider = XG_FORM_PROVIDER
@@ -208,11 +203,10 @@ export function buildContexts(
 }
 
 // Bundesliga: 18 Mannschaften, also 9 Spiele je Spieltag. Die CSVs fuehren kein
-// Spieltagsfeld, deshalb chronologisch in 9er-Bloecke gruppiert -- dieselbe Naeherung, die
-// simulateSeason.ts benutzt. Bei Nachholspielen driftet die Einteilung gegenueber dem
-// echten Spielplan; fuer die Frage "wie schnell soll das Modell innerhalb der Saison
-// reagieren" ist das ohne Belang, denn die Trennlinie bleibt in jedem Fall ein echter
-// Zeitpunkt, vor dem nichts bekannt ist.
+// Spieltagsfeld, deshalb chronologisch in 9er-Bloecke gruppiert. Bei Nachholspielen
+// driftet die Einteilung gegenueber dem echten Spielplan; fuer die Frage "wie schnell soll
+// das Modell innerhalb der Saison reagieren" ist das ohne Belang, denn die Trennlinie
+// bleibt in jedem Fall ein echter Zeitpunkt, vor dem nichts bekannt ist.
 export const MATCHES_PER_REFIT = 9;
 
 // Walk-forward INNERHALB der Saison: vor jedem Spieltag neu fitten, mit allem, was bis
@@ -383,17 +377,9 @@ export interface MatchEvaluation {
   date: string;
   homeTeam: string;
   awayTeam: string;
-  actualHome: number;
-  actualAway: number;
   actual: Outcome;
   probs: OutcomeProbs;
-  predicted: Outcome;
-  // Was die Variante auf den Zusatzmaerkten sagt. null = bepreist sie nicht.
-  overProb: number | null;
-  handicapLine: number | null;
-  handicapHomeProb: number | null;
-  exactScoreProb: number | null;
-  // Nur bei der Modellvariante gesetzt -- fuer Diagnose und fuer das Preisblatt.
+  // Nur mit keepMatrices und nur bei der Modellvariante gesetzt.
   matrix: ScoreMatrix | null;
   // Die Referenz auf demselben Spiel, damit Skripte den Abstand direkt bilden koennen.
   benchmarkProbs: OutcomeProbs | null;
@@ -494,7 +480,7 @@ function predictVariant(
 }
 
 export interface EvaluateOptions {
-  // Matrizen mitliefern. Kostet Speicher und ist fuer die Hyperparametersuche unnoetig.
+  // Matrizen mitliefern. Kostet Speicher, braucht nur selfCheck.
   keepMatrices?: boolean;
   // Nur Spiele auswerten, fuer die eine Referenzquote vorliegt. Ohne das laufen Modell
   // und Buchmacher auf verschiedenen Spielmengen und jeder gepaarte Test ist hinfaellig.
@@ -526,15 +512,8 @@ export function evaluateRun(
         date: ctx.date,
         homeTeam: ctx.homeTeam,
         awayTeam: ctx.awayTeam,
-        actualHome: ctx.actualHome,
-        actualAway: ctx.actualAway,
         actual: ctx.actual,
         probs: p.probs,
-        predicted: argmaxOutcome(p.probs),
-        overProb: p.overProb,
-        handicapLine: line,
-        handicapHomeProb: p.handicapHomeProb,
-        exactScoreProb: p.exactScoreProb,
         matrix: options.keepMatrices ? p.matrix : null,
         benchmarkProbs: ctx.benchmark?.probs ?? null,
         metrics: {
@@ -562,7 +541,6 @@ export interface BacktestOptions {
   seasons?: string[];
   variant?: VariantName;
   benchmark?: BenchmarkSource;
-  includeEvaluations?: boolean;
 }
 
 export interface SeasonSummary {
@@ -630,18 +608,14 @@ export function runBacktest(opts: BacktestOptions = {}): BacktestResult {
     perSeason,
     overall: summarize(evaluations.map((e) => e.metrics)),
     baselines,
-    evaluations: opts.includeEvaluations ? evaluations : [],
+    evaluations,
     totalMatches: seasonContexts.reduce((sum, s) => sum + s.contexts.length, 0),
     totalEvaluated: evaluations.length,
   };
 }
 
 export interface RunComparison {
-  a: string;
-  b: string;
   n: number;
-  summaryA: MetricSummary;
-  summaryB: MetricSummary;
   // Tendenz: nur die Spiele zaehlen, auf denen sich die beiden Laeufe unterscheiden.
   tendency: McNemarResult;
   rps: BootstrapResult;
@@ -650,7 +624,6 @@ export interface RunComparison {
   totalsLogLoss: BootstrapResult | null;
   handicapLogLoss: BootstrapResult | null;
   scoreLogLoss: BootstrapResult | null;
-  perSeasonRpsDiff: { season: string; diff: number }[];
 }
 
 // Gepaarter Vergleich zweier Laeufe auf exakt denselben Spielen. Der einzige Weg,
@@ -675,7 +648,6 @@ export function compareRuns(
   const totalsDiffs: number[] = [];
   const handicapDiffs: number[] = [];
   const scoreDiffs: number[] = [];
-  const seasonTotals = new Map<string, { sum: number; n: number }>();
 
   for (let i = 0; i < evalA.length; i++) {
     const a = evalA[i].metrics;
@@ -694,28 +666,15 @@ export function compareRuns(
     if (a.scoreLogLoss !== null && b.scoreLogLoss !== null) {
       scoreDiffs.push(b.scoreLogLoss - a.scoreLogLoss);
     }
-
-    const bucket = seasonTotals.get(evalA[i].season) ?? { sum: 0, n: 0 };
-    bucket.sum += b.rps - a.rps;
-    bucket.n++;
-    seasonTotals.set(evalA[i].season, bucket);
   }
 
   return {
-    a: specA.name,
-    b: specB.name,
     n: evalA.length,
-    summaryA: summarize(evalA.map((e) => e.metrics)),
-    summaryB: summarize(evalB.map((e) => e.metrics)),
     tendency: mcnemarExact(onlyA, onlyB),
     rps: pairedBootstrap(rpsDiffs),
     logLoss: pairedBootstrap(logLossDiffs),
     totalsLogLoss: totalsDiffs.length > 0 ? pairedBootstrap(totalsDiffs) : null,
     handicapLogLoss: handicapDiffs.length > 0 ? pairedBootstrap(handicapDiffs) : null,
     scoreLogLoss: scoreDiffs.length > 0 ? pairedBootstrap(scoreDiffs) : null,
-    perSeasonRpsDiff: [...seasonTotals.entries()].map(([season, b]) => ({
-      season,
-      diff: b.sum / b.n,
-    })),
   };
 }

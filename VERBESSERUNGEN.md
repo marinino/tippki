@@ -24,7 +24,7 @@ Größenordnung (dauerhaft +36 % für ein Team, das den Bonus nicht verdient hat
 
 Die Alternative existiert und ist messbar: `backtestCore.ts:415` hat
 `formMode: "diff" | "residual"`. Kein produktiver Aufrufer setzt ihn — `predict.ts`,
-`forwardLog.ts`, `simulateSeason.ts` und `/api/predictions` nehmen ausnahmslos die rohe
+`forwardLog.ts` und `/api/predictions` nehmen ausnahmslos die rohe
 Variante.
 
 **Nächster Schritt:** `npm run walk-forward` mit `formMode: "residual"` gegen `"diff"`,

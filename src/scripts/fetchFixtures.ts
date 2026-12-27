@@ -16,6 +16,8 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { parseKickoff } from "../data/kickoff";
 import { OPENLIGADB_TO_OUR_NAME } from "../data/openligaTeamNames";
+import { flag } from "./args";
+import type { Fixture } from "../data/fixtures";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = join(__dirname, "..", "..", "data");
@@ -35,18 +37,6 @@ interface OpenLigaMatch {
   team1: OpenLigaTeam;
   team2: OpenLigaTeam;
   group: { groupOrderID: number; groupName: string };
-}
-
-interface Fixture {
-  homeTeam: string;
-  awayTeam: string;
-  date: string;
-  matchday: number;
-}
-
-function flag(name: string): string | undefined {
-  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : undefined;
 }
 
 const season = flag("season") ?? "2026";

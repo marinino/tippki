@@ -18,9 +18,9 @@ import {
   missingXgMatches,
   nachtragAnleitung,
   readXgNachtrag,
-  type FixtureRow,
   type XgNachtragEntry,
 } from "../data/xgNachtrag";
+import { loadFixtures } from "../data/fixtures";
 
 const DATA_DIR = join(process.cwd(), "data");
 
@@ -34,7 +34,7 @@ const ORTSZEIT = new Intl.DateTimeFormat("de-DE", {
 });
 const zeit = (d: Date): string => `${ORTSZEIT.format(d)} Uhr`;
 
-const fixtures: FixtureRow[] = JSON.parse(readFileSync(join(DATA_DIR, "fixtures.json"), "utf-8"));
+const fixtures = loadFixtures();
 if (fixtures.length === 0) {
   console.log("data/fixtures.json ist leer, es gibt nichts zu pruefen.");
   process.exit(0);

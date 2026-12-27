@@ -7,9 +7,6 @@
 // Ausgegeben werden faire Quoten, also OHNE Marge. Ein Buchmacher schlaegt darauf noch
 // seinen Aufschlag; die Kehrwerte der Zahlen hier summieren je Markt exakt auf 1.
 
-import { readFileSync } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
 import { loadEnvLocal } from "../data/loadEnv";
 import { nextMatchdayOf, parseKickoff } from "../data/kickoff";
 import { predictPipeline } from "../model/predictPipeline";
@@ -18,27 +15,14 @@ import { configHash } from "../model/pipelineConfig";
 import { computeXgForm } from "../model/xgForm";
 import { formatOdds } from "../model/priceSheet";
 import { cacheKey, readLlmCache } from "../llm/llmCache";
+import { flag } from "./args";
+import { loadFixtures } from "../data/fixtures";
 
 loadEnvLocal();
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const FIXTURES_PATH = join(__dirname, "..", "..", "data", "fixtures.json");
-
-interface Fixture {
-  homeTeam: string;
-  awayTeam: string;
-  date: string;
-  matchday: number;
-}
-
-function flag(name: string): string | undefined {
-  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : undefined;
-}
-
 const full = process.argv.includes("--full");
 
-const allFixtures: Fixture[] = JSON.parse(readFileSync(FIXTURES_PATH, "utf-8"));
+const allFixtures = loadFixtures();
 
 // nextMatchdayOf und parseKickoff wie Route und forward-log: fixtures.json fuehrt keine
 // Zeitzone, und new Date() laese die Anstosszeiten auf einem Rechner in UTC zwei Stunden

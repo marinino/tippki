@@ -18,10 +18,6 @@ const WORKFLOWS = {
 
 export type WorkflowName = keyof typeof WORKFLOWS;
 
-export function isWorkflowName(value: unknown): value is WorkflowName {
-  return typeof value === "string" && Object.prototype.hasOwnProperty.call(WORKFLOWS, value);
-}
-
 export function isDispatchConfigured(): boolean {
   return (process.env.GITHUB_DISPATCH_TOKEN ?? "").length > 0;
 }

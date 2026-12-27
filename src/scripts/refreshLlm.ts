@@ -10,6 +10,7 @@ import { loadEnvLocal } from "../data/loadEnv";
 import { isLlmConfigured } from "../llm/anthropicClient";
 import { refreshLlmContext } from "../llm/refreshLlmContext";
 import { EXTRACTION_BLOCK_SIZE } from "../llm/matchContext";
+import { flag } from "./args";
 
 loadEnvLocal();
 
@@ -22,8 +23,8 @@ if (!isLlmConfigured()) {
   process.exit(1);
 }
 
-const flag = process.argv.find((a) => a.startsWith("--matchday="));
-const matchday = flag ? Number(flag.slice("--matchday=".length)) : undefined;
+const requested = flag("matchday");
+const matchday = requested !== undefined ? Number(requested) : undefined;
 
 const summary = await refreshLlmContext(matchday);
 

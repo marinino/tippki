@@ -20,7 +20,7 @@
 // strikt propere Bewertungsregel und braucht kein Punkteschema. Fuer RHO und DRAW_BOOST
 // ist "--objective=score" also die richtige Wahl.
 
-import { formatSummary, summarize, type MetricSummary } from "../eval/metrics";
+import { formatSummary, summarize } from "../eval/metrics";
 import { pairedBootstrap } from "../eval/significance";
 import { parseSplit, seasonsFor, warnIfTestSplit, type SplitName } from "../eval/splits";
 import {
@@ -36,25 +36,8 @@ import {
   buildLeagueModel,
   type LeagueModelOptions,
 } from "../model/teamStrength";
-
-function flag(name: string): string | undefined {
-  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : undefined;
-}
-
-type Objective = "rps" | "logloss" | "totals" | "score";
-
-const OBJECTIVES: Record<Objective, { label: string; pick: (e: MatchEvaluation) => number | null; of: (s: MetricSummary) => number }> = {
-  rps: { label: "1X2 RPS", pick: (e) => e.metrics.rps, of: (s) => s.rps },
-  logloss: { label: "1X2 LogLoss", pick: (e) => e.metrics.logLoss, of: (s) => s.logLoss },
-  totals: { label: "O/U 2.5 LogLoss", pick: (e) => e.metrics.totals?.logLoss ?? null, of: (s) => s.totalsLogLoss },
-  score: { label: "Correct Score LogLoss", pick: (e) => e.metrics.scoreLogLoss, of: (s) => s.scoreLogLoss },
-};
-
-function parseObjective(raw?: string): Objective {
-  if (raw === "logloss" || raw === "totals" || raw === "score" || raw === "rps") return raw;
-  return "rps";
-}
+import { flag } from "./args";
+import { OBJECTIVES, parseObjective, type Objective } from "../eval/objectives";
 
 // Schwelle in RPS-Einheiten. LogLoss-Skalen sind groeber, deshalb je Zielgroesse eigen.
 const THRESHOLDS: Record<Objective, number> = {

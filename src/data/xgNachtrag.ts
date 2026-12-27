@@ -32,6 +32,7 @@ import { toUnderstatDate, type XgMatch } from "./fotmobXg";
 import { parseKickoff } from "./kickoff";
 import { OUR_NAME_TO_UNDERSTAT } from "./understatTeamNames";
 import { MAX_XG } from "./xgCoverage";
+import type { Fixture } from "./fixtures";
 
 export const XG_NACHTRAG_FILE = "xg_nachtrag.json";
 
@@ -47,13 +48,6 @@ export interface XgNachtragEntry {
   awayXG: number | null;
   // Woher die Zahlen stammen, am besten die Adresse der Spielseite. Wird nicht ausgewertet.
   quelle?: string;
-}
-
-export interface FixtureRow {
-  homeTeam: string;
-  awayTeam: string;
-  date: string;
-  matchday: number;
 }
 
 interface ResultRow {
@@ -185,7 +179,7 @@ export function toFeedEntry(
   m: MissingXg,
   homeXG: number,
   awayXG: number,
-  fixtures: readonly FixtureRow[],
+  fixtures: readonly Fixture[],
   source: NonNullable<XgMatch["source"]>
 ): XgMatch {
   const fixture = fixtures.find((f) => f.homeTeam === m.homeTeam && f.awayTeam === m.awayTeam);
@@ -216,7 +210,7 @@ export function fillFromNachtrag(
   season: string,
   entries: readonly XgNachtragEntry[],
   missing: readonly MissingXg[],
-  fixtures: readonly FixtureRow[]
+  fixtures: readonly Fixture[]
 ): { filled: XgMatch[]; open: MissingXg[] } {
   const byPair = new Map(
     entries.filter((e) => e.season === season).map((e) => [pairKey(e.homeTeam, e.awayTeam), e])
@@ -240,7 +234,7 @@ export function fillFromNachtrag(
 export function unknownNachtragPairings(
   season: string,
   entries: readonly XgNachtragEntry[],
-  fixtures: readonly FixtureRow[]
+  fixtures: readonly Fixture[]
 ): XgNachtragEntry[] {
   const pairs = new Set(fixtures.map((f) => pairKey(f.homeTeam, f.awayTeam)));
   return entries.filter((e) => e.season === season && !pairs.has(pairKey(e.homeTeam, e.awayTeam)));
@@ -251,7 +245,7 @@ export function unknownNachtragPairings(
 export function nachtragTemplate(
   season: string,
   open: readonly Pick<MissingXg, "homeTeam" | "awayTeam">[],
-  fixtures: readonly FixtureRow[]
+  fixtures: readonly Fixture[]
 ): string {
   return open
     .map((m) => {
@@ -279,7 +273,7 @@ export function nachtragAnleitung(
   season: string,
   open: readonly Pick<MissingXg, "homeTeam" | "awayTeam">[],
   entries: readonly XgNachtragEntry[],
-  fixtures: readonly FixtureRow[]
+  fixtures: readonly Fixture[]
 ): string[] {
   const file = `data/${XG_NACHTRAG_FILE}`;
   const pair = (m: { homeTeam: string; awayTeam: string }) => `${m.homeTeam} - ${m.awayTeam}`;

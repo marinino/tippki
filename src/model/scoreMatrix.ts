@@ -2,8 +2,7 @@
 //
 // Dichtes Float64Array statt Map<string, number>: die Matrix wird in der
 // Hyperparametersuche millionenfach gebaut und ausgewertet, und String-Keys plus
-// Map-Lookups dominieren dort die Laufzeit vollstaendig. Nach aussen (API, UI) gibt es
-// toScoreMap().
+// Map-Lookups dominieren dort die Laufzeit vollstaendig. Fuer die Anzeige gibt es toScoreGrid().
 
 import type { OutcomeProbs } from "../eval/metrics";
 
@@ -310,17 +309,6 @@ export function expectedGoals(m: ScoreMatrix): { home: number; away: number } {
   }
 
   return { home, away };
-}
-
-export function toScoreMap(m: ScoreMatrix): Map<string, number> {
-  const size = m.maxGoals + 1;
-  const map = new Map<string, number>();
-  for (let h = 0; h <= m.maxGoals; h++) {
-    for (let a = 0; a <= m.maxGoals; a++) {
-      map.set(`${h}:${a}`, m.cells[h * size + a]);
-    }
-  }
-  return map;
 }
 
 // Die ersten (limit+1)^2 Zellen als dichtes Array -- fuer die Anzeige, nicht fuer die

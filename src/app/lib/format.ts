@@ -16,20 +16,6 @@ export function pct(x: number): string {
   return `${Math.round(x * 100)}%`;
 }
 
-export function formatMatchDate(iso: string): string {
-  const date = parseKickoff(iso);
-  return (
-    date.toLocaleDateString("de-DE", {
-      ...TZ,
-      weekday: "short",
-      day: "2-digit",
-      month: "2-digit",
-    }) +
-    ", " +
-    date.toLocaleTimeString("de-DE", { ...TZ, hour: "2-digit", minute: "2-digit" })
-  );
-}
-
 export function formatTimestamp(iso: string): string {
   return parseKickoff(iso).toLocaleString("de-DE", {
     ...TZ,

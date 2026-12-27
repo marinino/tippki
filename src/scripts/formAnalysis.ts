@@ -20,7 +20,6 @@
 //   4. Wo bringt die Form uns vom Markt weg -- und wer hat dann recht?
 
 import { loadAllMatches, parseMatchDate } from "../data/loadMatches";
-import { computeXgForm } from "../model/xgForm";
 import { PRODUCTION_MODEL_OPTIONS, buildLeagueModel } from "../model/teamStrength";
 import { summarize, type OutcomeProbs, type PerMatchMetrics } from "../eval/metrics";
 import { pairedBootstrap } from "../eval/significance";

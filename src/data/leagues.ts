@@ -69,10 +69,6 @@ export function loadLeagueMatches(code: LeagueCode): Match[] {
   return matches;
 }
 
-export function leagueName(code: LeagueCode): string {
-  return LEAGUES.find((l) => l.code === code)!.name;
-}
-
 // Mannschaften einer Saison. Ligue 1 spielt ab 2023/24 mit 18 statt 20 -- deshalb je Saison und
 // nicht je Liga.
 export function teamsInSeason(matches: Match[], season: string): number {

@@ -68,7 +68,7 @@ function contexts(seasons: string[], options: LeagueModelOptions, fromDay?: Date
 }
 
 // B1 aus MESSLAUF.md: produktive Form, Exponent 0,2 * Form auf ±0,15 geklammert. Dieselbe
-// Umsetzung wie in messlauf.ts -- die Klammer auf dem Exponenten ist eine auf der Form.
+// Umsetzung wie im Messlauf vom 18.11. -- die Klammer auf dem Exponenten ist eine auf der Form.
 function clampForm(ctxs: SeasonContexts[], limit = 0.15): SeasonContexts[] {
   const c = limit / XG_FORM_WEIGHT;
   const clamp = (f: number) => Math.max(-c, Math.min(c, f));

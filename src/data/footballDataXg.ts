@@ -21,7 +21,8 @@
 
 import type { XgMatch } from "./fotmobXg";
 import { xgPairOf } from "./xgCoverage";
-import { toFeedEntry, type FixtureRow, type MissingXg } from "./xgNachtrag";
+import { toFeedEntry, type MissingXg } from "./xgNachtrag";
+import type { Fixture } from "./fixtures";
 
 export function footballDataXgOf(row: Record<string, string>): [number, number] | null {
   return xgPairOf(row.HxG, row.AxG);
@@ -33,7 +34,7 @@ export function fillFromFootballData(
   season: string,
   rows: readonly Record<string, string>[],
   missing: readonly MissingXg[],
-  fixtures: readonly FixtureRow[]
+  fixtures: readonly Fixture[]
 ): { filled: XgMatch[]; open: MissingXg[] } {
   // Ueber die Paarung, nicht ueber das Datum, wie in refreshMarketOdds.ts: football-data und
   // OpenLigaDB melden verlegte Partien nicht immer taggleich.

@@ -45,6 +45,7 @@ import {
 import { latestPerKey, researchTooLate } from "../eval/forwardLogRules";
 import { parseKickoff } from "../data/kickoff";
 import { HARD_FLOOR_MINUTES } from "../data/researchWindow";
+import { flag } from "./args";
 
 const LOG_PATH = join(process.cwd(), "data", "forward_log.jsonl");
 
@@ -105,11 +106,6 @@ function researchStateOf(entry: LogEntry): ResearchState {
 if (!existsSync(LOG_PATH)) {
   console.log("Noch kein Vorwaerts-Log vorhanden. Zuerst `npm run forward-log` laufen lassen.");
   process.exit(0);
-}
-
-function flag(name: string): string | undefined {
-  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
-  return hit ? hit.slice(name.length + 3) : undefined;
 }
 
 const pool = process.argv.includes("--pool");

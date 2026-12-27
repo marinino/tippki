@@ -17,7 +17,6 @@
 
   /* Flaechen, von unten nach oben */
   --ink-900: #08090b;
-  --ink-800: #0b0c0f;
   --ink-700: #101216;
   --ink-600: #171a20;
   --ink-500: #1e222a;
@@ -96,7 +95,6 @@
   color-scheme: light;
 
   --ink-900: #f2f1ec;
-  --ink-800: #eeece6;
   --ink-700: #ffffff;
   --ink-600: #f8f7f3;
   --ink-500: #e6e3da;

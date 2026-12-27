@@ -4,16 +4,10 @@ import { predictPipeline } from "../../../model/predictPipeline";
 import { livePipelineFor, liveModelFor } from "../../../model/livePipeline";
 import { argmaxCell, toScoreGrid } from "../../../model/scoreMatrix";
 import { computeSimulatedForm, type SimpleResult } from "../../../model/simulateForm";
+import { loadFixtures } from "../../../data/fixtures";
 
 // 0 bis 5 Tore je Seite -- gleiche Aufloesung wie im Tipps-Tab.
 const DISPLAY_MAX_GOALS = 5;
-
-interface Fixture {
-  homeTeam: string;
-  awayTeam: string;
-  date: string;
-  matchday: number;
-}
 
 interface StandingsRow {
   position: number;
@@ -87,8 +81,7 @@ export async function POST(request: Request) {
   const body: { matchday: number; resultsSoFar: SimpleResult[] } = await request.json();
   const { matchday, resultsSoFar } = body;
 
-  const fixturesPath = join(process.cwd(), "data", "fixtures.json");
-  const allFixtures: Fixture[] = JSON.parse(readFileSync(fixturesPath, "utf-8"));
+  const allFixtures = loadFixtures();
   const logosPath = join(process.cwd(), "data", "teamLogos.json");
   const logosByTeam: Record<string, string> = JSON.parse(readFileSync(logosPath, "utf-8"));
 

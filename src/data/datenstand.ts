@@ -19,7 +19,7 @@
 
 import { parseKickoff } from "./kickoff";
 import { LEAD_MINUTES, TOLERANCE_MINUTES } from "./researchWindow";
-import type { FixtureRow } from "./xgNachtrag";
+import type { Fixture } from "./fixtures";
 
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
@@ -83,7 +83,7 @@ export interface Alarm {
 // Freitagspartie desselben Spieltags fuer keine Vorhersage: protokolliert und recherchiert
 // ist da laengst.
 export function alarmFor(
-  fixture: FixtureRow,
+  fixture: Fixture,
   firstKickoffs: ReadonlyMap<number, number>,
   now: Date
 ): Alarm {
@@ -113,7 +113,7 @@ export function alarmFor(
   return { alarmFrom: new Date(Math.min(latest, waited)), nextMatchday, deadline: new Date(deadline) };
 }
 
-export function firstKickoffsOf(fixtures: readonly FixtureRow[]): Map<number, number> {
+export function firstKickoffsOf(fixtures: readonly Fixture[]): Map<number, number> {
   const first = new Map<number, number>();
   for (const f of fixtures) {
     const time = parseKickoff(f.date).getTime();
@@ -134,7 +134,7 @@ export interface OpenResult extends Alarm {
 // Gespielte Partien, die im Repo noch fehlen, chronologisch. `complete` sind die Paarungen
 // dieser Saison, fuer die Ergebnis UND xG vorliegen (pairOf).
 export function openResults(
-  fixtures: readonly FixtureRow[],
+  fixtures: readonly Fixture[],
   complete: ReadonlySet<string>,
   now: Date
 ): OpenResult[] {

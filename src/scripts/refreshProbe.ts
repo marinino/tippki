@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { RefreshSummary } from "../data/refreshResults";
 import type { XgMatch } from "../data/fotmobXg";
-import type { FixtureRow } from "../data/xgNachtrag";
+import type { Fixture } from "../data/fixtures";
 
 export interface ProbeMatch {
   homeTeam: string;
@@ -25,7 +25,7 @@ export interface ProbeScenario {
   // Stand auf der Platte vor dem Lauf.
   csv: string;
   xg: XgMatch[];
-  fixtures: FixtureRow[];
+  fixtures: Fixture[];
   nachtrag: unknown[];
   // Was die Quellen antworten. null = nicht erreichbar bzw. Wartungsseite, "ohneListe" = JSON,
   // in dem die Spielliste fehlt.

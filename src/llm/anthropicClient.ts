@@ -147,10 +147,6 @@ export function isLlmConfigured(): boolean {
   return Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
-export function activeModel(): string {
-  return resolveModelProfile().model;
-}
-
 // Liefert bei JEDEM Problem einen Fehler statt zu werfen -- fehlender Key, Verweigerung,
 // ungueltige Ausgabe, Netzfehler. Dieselbe defensive Haltung wie fetchOddsForFixtures:
 // die App muss ohne LLM identisch funktionieren.
