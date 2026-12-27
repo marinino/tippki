@@ -445,6 +445,11 @@ Teil B auf dem Holdout der vier anderen Ligen (`npm run matrixform-teil-b`). All
 - Ein späterer Kandidat kann F2a übernehmen. Dafür braucht es einen eigenen Messplan für das ρ der
   Bundesliga und das Torniveau (MESSLAUF.md, Nächste Fragen, Punkt 5).
 
+**Stand 27.12.2026: Messplan 4 gerechnet** (`npm run torniveau`, MESSLAUF.md). Keiner der drei Wege,
+das Torniveau anzuheben, macht F2a in der Bundesliga messbar besser, und selbst im Rückblick wären
+nur +0,0005 zu holen. Ein späterer Kandidat übernimmt F2a deshalb mit ρ = −0,21 und lässt das Niveau
+in Ruhe. Der Rückstand auf den Markt bei Über/Unter hat eine andere Ursache.
+
 ---
 
 ## Abgeschlossen

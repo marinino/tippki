@@ -349,7 +349,8 @@ entscheidet nur auf der Bundesliga):
 4. xG für die vier anderen Ligen (Understat), damit Fit-Ziel und Form dort dieselben sind wie in
    der Bundesliga. Dafür braucht es einen Download.
 5. Das Torniveau des Kandidaten in der Bundesliga. Seit dem 27.12.2026 festgelegt als Messplan 4,
-   siehe unten. Aufgefallen am 09.12.2026 nach dem Lauf zu Messplan 3: Der Kandidat sagt 2,92 Tore
+   siehe unten. Am selben Tag gerechnet, ohne Fund: Mit F2a ist am Niveau nichts mehr zu holen, die
+   Frage ruht. Aufgefallen am 09.12.2026 nach dem Lauf zu Messplan 3: Der Kandidat sagt 2,92 Tore
    je Spiel voraus, gefallen sind 3,05.
    - Ein Teil kommt von der Trägheit des Fits. Schon der Fit auf Tore ohne Form liegt bei 2,98.
    - Ein Teil kommt vom xG-Anteil im Fit, der die Torerwartung auf 2,94 senkt.
@@ -821,3 +822,55 @@ Was herauskommt, ist eine Auswahl und kein Nachweis.
 - Der Code liegt nur in der Auswertung (`src/eval/goalLevel.ts` und das Skript).
 - Produktion, Kandidat und Live-Pipeline bleiben byte-gleich. selfCheck prüft das im Abschnitt
   „Torniveau“.
+
+## Ergebnis Teil A (Lauf vom 27.12.2026)
+
+Gerechnet einmal mit `npm run torniveau`, auf dem Stand von Commit 4ce6ac6. 12.679 Spiele,
+davon 2.141 in der Bundesliga. N0 trifft die Werte aus Messplan 3 genau: dieselben ρ und denselben
+Gewinn von F2a gegen den Kandidaten (Bundesliga +0,0028, alle fünf +0,0026\*\*).
+
+**Keine Variante kommt in Frage. Das Niveau bleibt, wie es ist.**
+
+| N0 minus Variante, positiv = Variante besser | Bundesliga, exaktes Ergebnis | einseitig p | vier andere | Tore je Spiel, Bundesliga (gefallen 3,05) |
+|---|---|---|---|---|
+| N0 | | | | 2,98 |
+| N1 xG auf Torskala | +0,0004 [−0,0005; +0,0014] | 0,19 | gleich | 3,02 |
+| N2 geeicht, 500 Tage | +0,0004 [−0,0006; +0,0013] | 0,22 | ±0,0000 | 3,02 |
+| N3 geeicht, H = 180 | −0,0000 [−0,0021; +0,0020] | 0,51 | +0,0003 | 3,05 |
+| K, im Rückblick | +0,0005 | | −0,0006\*\* | 3,05 |
+
+- Alle drei scheitern an Punkt 1. Die Punkte 2 bis 4 erfüllen sie.
+- 1X2-LogLoss, RPS und „beide treffen“ bleiben in der Bundesliga auf 0,0002 gleich. Bei Über/Unter
+  bringen sie dort +0,0003 bis +0,0004, nicht signifikant.
+- Das ρ der Bundesliga rückt mit dem Niveau näher an 0: von −0,21 auf −0,20 (N1 und N2) und −0,18
+  (N3).
+- N3 wählt H = 180 Tage, in einem der sieben Fits 365. Kein Optimum liegt am Rand.
+
+**Zu den drei Ursachen:**
+
+1. **xG zieht nach unten: stimmt, ist aber klein.** xG liegt in der Bundesliga 2 bis 3 % unter den
+   Toren und senkt den Fit damit um gut 1 %. N1 behebt das (2,98 auf 3,02).
+2. **Der Ridge zieht zum alten Niveau: widerlegt.** N2 behebt beides und kommt auf dasselbe wie N1. In
+   den vier Ligen ohne xG liegt der Faktor zwischen 0,997 und 1,002.
+3. **Der Fit läuft Anstiegen hinterher: das ist der Rest, und er ist nicht zu holen.** Über die Hälfte
+   der Lücke von N0 stammt aus einer Saison: 2018/19 fielen 3,18 Tore je Spiel statt 2,79 im Jahr
+   davor, und vorhergesagt waren 2,93. N3 trifft das Mittel über sieben Saisons genau und wird
+   trotzdem nicht besser. Was das schnellere Nachführen am Niveau gewinnt, verliert es am Zufall der
+   letzten Spiele.
+
+**Was das heißt:**
+
+- **F2a hat den Gewinn schon.** Selbst mit Blick in die Zukunft (K) wären in der Bundesliga nur noch
+  +0,0005 zu holen. Mit der Matrix, die live rechnet (F0), ist es anders: Dort bringt N1 +0,0011\* und
+  K +0,0023. Das passt zur Kontrolle in Messplan 3.
+- **Der Kandidat, der live rechnet, sagt weiter zu wenig Tore voraus,** in jeder der sieben Saisons,
+  im Mittel 2,92 gegen 3,05. Das bleibt in dieser Saison so, er ist festgeschrieben.
+- **Der Rückstand auf den Markt bei Über/Unter liegt nicht am Torniveau.** Gegen die
+  Pinnacle-Schlussquote (Bundesliga, 1.203 Spiele mit Quote) sinkt er vom Kandidaten zu F2a von
+  0,0116 auf 0,0106, mit N1 auf 0,0103 und im Rückblick mit K auf 0,0100.
+- **Für einen späteren Kandidaten** heißt das: F2a mit dem ρ aus Messplan 3 (Bundesliga −0,21), ohne
+  Eingriff ins Niveau.
+- **Wechselt die xG-Quelle auf Dauer,** also Opta statt Understat, ist N1 die naheliegende Eichung.
+  Das wäre eine Frage an den Quellenwechsel und ein neuer Plan.
+
+**Teil B entfällt:** Es gibt nichts zu bestätigen.
