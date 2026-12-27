@@ -14,7 +14,7 @@
 # der letzte Anpfiff eines Bundesliga-Spieltags liegt bei 20:30 deutscher Zeit, abgepfiffen
 # ist gegen 22:20, also 20:20 UTC im Sommer und 21:20 UTC im Winter. Donnerstags seit dem
 # 27.12.2026: Spieltag 16 endet am Donnerstag, und nach Wochenspieltagen veroeffentlicht
-# football-data am Donnerstagvormittag.
+# football-data am Donnerstag gegen 11 UTC.
 #
 # Zusaetzlich bei jedem Push, der data/xg_nachtrag.json aendert: wer dort xG von Hand
 # eintraegt (SAISONBETRIEB.md, "xG von Hand nachtragen"), will die Ergebnisse gleich im Repo

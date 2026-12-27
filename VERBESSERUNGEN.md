@@ -93,9 +93,8 @@ Seit dem 18.11. gibt es dafür `MODEL_LOGIC_VERSION` (Punkt 8): im selben Commit
 Das ist dann ein echter Schnitt im Log, also eine bewusste Entscheidung mitten in der Saison.
 Deshalb zur nächsten Saison.
 
-`Promise.all` in `refreshResults.ts` ist geblieben. Scheitert der xG-Teil, liegt die neue CSV
-lokal schon auf der Platte. Im Workflow ist das harmlos (kein Commit), lokal sagt die
-Abbruchmeldung es dazu.
+Seit dem 27.12.2026 bleibt nach einem gescheiterten Abruf auch lokal kein halber Stand mehr
+liegen: `refreshSeasonData` setzt Ergebnisse und xG dann auf den Stand von vorher zurück.
 
 ### 6. Die Formkurve ist ungeklammert und größer als der geklammerte LLM-Layer [eingefroren]
 
@@ -517,6 +516,23 @@ eingetragen. FotMob wird nur noch gefragt, wenn danach etwas fehlt. Das Feld hei
 `xgFilled` (`nachtrag`, `fotmob`) statt `xgLagFilled`. Abgebrochen wird wie bisher, nur
 nennt die Meldung jetzt die Partien und liefert die Zeilen für die Datei. Ablauf in
 SAISONBETRIEB.md, „xG von Hand nachtragen“.
+
+**Nachtrag 27.12.2026.** Vom 12. bis 26.12. war wieder jeder Ergebnislauf rot, und Spieltag 13
+und 14 fehlten, obwohl football-data ihr xG längst hatte. Seitdem:
+- **Eine Quelle mehr.** football-data füllt Lücken aus den Spalten `HxG` und `AxG`, nach dem
+  Nachtrag von Hand und vor FotMob (`src/data/footballDataXg.ts`). Bis Spieltag 14 sind dort
+  alle 126 Partien belegt.
+- **Warten statt abbrechen.** Eine neue Partie ohne xG bleibt allein draußen (Feld `held`),
+  die übrigen kommen rein. Abgebrochen wird nur noch, wenn ein Ergebnis im Bestand kein xG hat.
+- **Ein Alarm, der etwas heißt.** `npm run datenstand-check` wird rot, sobald vor der nächsten
+  Recherche keine automatische Lieferung mehr zu erwarten ist (`src/data/datenstand.ts`).
+- **Wenn Understat zurückkehrt,** ersetzt es nur Partien, die es mit xG führt. Vorher flog
+  zuerst die ganze Saison heraus, und ein leeres Feld wäre zur 0 geworden.
+- **Durchgespielt** wird der ganze Abruf jetzt in selfCheck, in einem Wegwerfverzeichnis mit
+  erfundenen Antworten der Quellen (`src/scripts/refreshProbe.ts`). Darunter ist auch der Weg
+  „Understat antwortet, hängt aber hinterher“, der oben offen blieb.
+
+Ablauf und Schaden an Spieltag 14: SAISONBETRIEB.md, „Fehlt ein Ergebnis?“ und „Vorgefallen“.
 
 ### 4 und 8 (Stufe 1). Hash-Anker: der Hash sieht mehr, ohne dass das Log geschnitten wird
 

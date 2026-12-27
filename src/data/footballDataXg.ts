@@ -3,8 +3,8 @@
 // football-data fuehrt seit der Saison 2026/27 xG in derselben Datei, aus der auch die
 // Schlussquoten kommen. Die Werte standen damit seit dem 01.09.2026 in data/D1_2627.csv, ohne
 // dass sie jemand las. Aufgefallen ist das erst am 27.12.2026: Understat war in Wartung,
-// FotMob gesperrt, und Spieltag 13 und 14 kamen nicht ins Repo, weil ihr xG fehlte -- das zwei
-// Tage nach dem Spieltag laengst in einer Datei stand, die jeder Lauf ohnehin abruft.
+// FotMob gesperrt, und Spieltag 13 und 14 kamen nicht ins Repo, weil ihr xG fehlte. Dabei stand
+// es ein bis drei Tage nach den Spielen hier, in der Datei mit den Schlussquoten.
 //
 // Gemessen an den 126 Spielen bis Spieltag 14 (alle belegt): gegen die von Hand abgelesenen
 // Opta-Werte 8 von 9 identisch, gegen die FotMob-Lueckenfueller Summenverhaeltnis 0,995 und
