@@ -674,6 +674,11 @@ bedeutungslos, und sie sehen trotzdem unauffällig aus.
    abgeschriebene Verletztenliste *ist* keine Vereinsmeldung) oder eine zu vorsichtige
    Formulierung im Extraktionsprompt, entscheidet sich mit ein paar Spieltagen Daten — die
    `certainty` jedes Faktors steht im Vorwärts-Log. Nicht vorher am Mapping drehen.
+
+   **Stand 27.12.2026:** Der Anteil von `reported` kippt je Spieltag: 17 von 23 Fakten an
+   Spieltag 10, keiner von 74 an Spieltag 11, dann 8 von 61, 52 von 82 und 13 von 58. Wie stark der
+   Layer wirkt, hängt damit auch an der Wortwahl. Was daraus folgt, wird erst nach der Saison
+   entschieden (VERBESSERUNGEN.md, Punkt 23).
 5. **Abweichungen vom Markt, nach Ursache** — seit dem 18.11.2026 steht in
    `npm run predict` unter jeder Partie dieselbe Vorhersage ohne Formkurve. Wo wir deutlich
    anders liegen als der Buchmacher, zuerst dort nachsehen. Verschwindet die Abweichung ohne

@@ -420,6 +420,43 @@ liga-eigenen 1:0-Raten zugleich trifft. Danach auf frischen Daten prüfen. Nicht
 Kandidaten 2027/28, der ρ = −0,15 behält. Die Basis steht seit dem 19.11.: `npm run ligen`,
 Regeln in MESSLAUF.md, Abschnitt „Mehrliga-Messbasis“.
 
+### 23. Der Spielkontext: nach der Saison entscheiden, ob und wie er bleibt [eingefroren]
+
+`src/llm/matchContext.ts`, `src/llm/factMapping.ts`
+
+**Stand 27.12.2026**, Spieltag 11 bis 14, 33 Partien mit Kontext: RPS 0,2128 ohne und 0,2134 mit
+Kontext. Der Unterschied von 0,0007 zuungunsten des Kontexts [−0,0022; +0,0036] ist kein messbarer
+Effekt. 33 Partien sagen wenig, ein Gewinn von 0,005 liegt aber schon außerhalb des Intervalls. Bis
+zum Saisonende werden es rund 210 Partien, und das Intervall schrumpft auf etwa ±0,0011.
+
+**Was an der Eingabe auffällt:**
+- **`confirmed` heißt nicht, was es soll.** Laut Prompt steht es für Vereinsmeldungen und bestätigte
+  Aufstellungen. Von den 190 so markierten Fakten der Spieltage 10 bis 14 kamen 41 von Vereins- oder
+  Ligaseiten, 60 von flashscore.de und einige von Tippseiten.
+- **Der Anteil von `reported` kippt je Spieltag,** von 0 bis 74 %. Weil `reported` mit 0,25 dämpft,
+  schwankt die Stärke des Layers mit (SAISONBETRIEB.md, „Beobachten“, Punkt 4).
+- **Falsche Fakten kamen von Tippseiten.** An Spieltag 12 stand Poulsen vom HSV auch bei Union
+  (wettfreunde.net), an Spieltag 13 ein „Florian Medina“ neben Facundo Medina bei Leverkusen
+  (buli-tipphilfe.de).
+- **„Keine Ausfälle“ wurde zur Stärkung,** bei Paderborn an Spieltag 12, mit der höchsten
+  Wichtigkeit.
+- **Die Klammer ±0,15 greift nie.** Die größte Korrektur war 0,109.
+
+**Im Sommer 2027 zu entscheiden:**
+1. **Bleibt der Layer?** Die Regel dafür festlegen, bevor die Saison ausgewertet wird.
+2. **Rang der Quelle statt Selbsteinschätzung des LLM.** Verein, Liga, Redaktion oder Tippseite lässt
+   sich im Code aus der Adresse lesen. Die beiden falschen Fakten oben wären damit aufgefallen.
+3. **„Keine Ausfälle“ verwerfen,** es ist kein Fakt über einen Spieler.
+
+**Was keine gute Regel wäre:**
+- **Gleicher Name bei zwei Mannschaften gleich erfunden.** Højlund stand an Spieltag 13 bei Schalke
+  und bei Frankfurt, und beides stimmt: zwei Spieler, zwei Verletzungen.
+- **Eine Obergrenze je Mannschaft.** Die langen Ausfalllisten der Bayern an Spieltag 12 bis 14 waren
+  im Kern echt.
+
+**Warum nicht jetzt:** Prompt, Zuordnung und Gewichte gehören zum Hash. Jede Änderung mitten in der
+Saison teilt das Vorwärts-Log, und keine der beiden Hälften reicht dann für eine Antwort.
+
 ---
 
 ## Abgeschlossen
