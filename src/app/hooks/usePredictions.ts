@@ -72,12 +72,15 @@ export function usePredictions(initialMatchday?: number | null) {
       setResults,
       (r) => {
         if (r.dispatched) return DISPATCHED;
-        const filled = (r.xgFilled ?? { nachtrag: 0, fotmob: 0 }) as { nachtrag: number; fotmob: number };
+        const filled = { nachtrag: 0, footballData: 0, fotmob: 0, ...(r.xgFilled as object | undefined) };
+        const held = Array.isArray(r.held) ? r.held.length : 0;
         return (
           `${r.resultsCount} Ergebnisse, ${r.xgCount} xG-Spiele aktualisiert` +
           (r.xgSource === "bestand" ? " (Understat nicht erreichbar)" : "") +
           (filled.nachtrag > 0 ? `, ${filled.nachtrag} xG von Hand nachgetragen` : "") +
+          (filled.footballData > 0 ? `, ${filled.footballData} xG von football-data` : "") +
           (filled.fotmob > 0 ? `, ${filled.fotmob} xG aus FotMob` : "") +
+          (held > 0 ? `, ${held} ${held === 1 ? "Partie wartet" : "Partien warten"} noch auf xG` : "") +
           (r.oddsCount === null ? "" : `, ${r.oddsCount} Spiele mit Buchmacher-Schlussquote`)
         );
       },

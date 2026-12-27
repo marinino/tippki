@@ -11,8 +11,13 @@
 // oeffentlichen Spielseite. FotMob zeigt dort Opta-xG, also dieselben Werte wie die
 // bisherigen FotMob-Lueckenfueller. Der Ergebnislauf uebernimmt sie in xg_bundesliga.json,
 // mit source: "nachtrag" und nur fuer Partien, die dort fehlen. Kommt Understat zurueck,
-// ersetzt der naechste Abruf die ganze Saison wie bisher, und die Nachtraege sind von selbst
+// ersetzt der naechste Abruf sie durch dessen Werte, und die Nachtraege sind von selbst
 // wieder weg. Die Datei darf dann stehen bleiben: sie greift nur bei Luecken.
+//
+// Seit dem 27.12.2026 ist sie der Notweg, nicht mehr der Normalfall: football-data liefert xG
+// automatisch, nur ein bis zwei Tage spaeter (footballDataXg.ts). Gebraucht wird die Datei,
+// wenn das fuer die naechste Recherche zu spaet kommt, etwa nach einer Donnerstagspartie vor
+// einem Freitagsspieltag. datenstand.ts meldet sich dann von selbst.
 //
 // Bewusst in unseren Teamnamen (wie in fixtures.json und der Ergebnis-CSV): wer die Datei
 // von Hand pflegt, sieht genau diese Namen. Anstosszeit und Tore stehen nicht in der Datei,
@@ -26,13 +31,9 @@ import { join } from "path";
 import { toUnderstatDate, type XgMatch } from "./fotmobXg";
 import { parseKickoff } from "./kickoff";
 import { OUR_NAME_TO_UNDERSTAT } from "./understatTeamNames";
+import { MAX_XG } from "./xgCoverage";
 
 export const XG_NACHTRAG_FILE = "xg_nachtrag.json";
-
-// Obergrenze fuer einen eingetragenen Wert. Mehr als 7 xG fuer eine Mannschaft kommen in der
-// Bundesliga praktisch nicht vor; die Grenze faengt vor allem einen verrutschten
-// Dezimalpunkt (123 statt 1.23).
-const MAX_XG = 10;
 
 export interface XgNachtragEntry {
   season: string;
@@ -176,6 +177,39 @@ export function readXgNachtrag(dataDir: string): XgNachtragEntry[] {
   return existsSync(path) ? parseXgNachtrag(readFileSync(path, "utf-8")) : [];
 }
 
+// Baut aus zwei xG-Werten einen Eintrag fuer xg_bundesliga.json, im Format von Understat.
+// Gemeinsam fuer die Quellen, die nur die zwei Zahlen liefern (von Hand, football-data):
+// Anstosszeit und Tore kommen in beiden Faellen aus Spielplan und Ergebnis-CSV.
+export function toFeedEntry(
+  season: string,
+  m: MissingXg,
+  homeXG: number,
+  awayXG: number,
+  fixtures: readonly FixtureRow[],
+  source: NonNullable<XgMatch["source"]>
+): XgMatch {
+  const fixture = fixtures.find((f) => f.homeTeam === m.homeTeam && f.awayTeam === m.awayTeam);
+  if (!fixture) {
+    throw new Error(
+      `${m.homeTeam} - ${m.awayTeam} steht nicht in data/fixtures.json. Ohne Anstosszeit ` +
+        `laesst sich ihr xG nicht einsortieren, und die Formkurve zaehlt chronologisch.`
+    );
+  }
+  return {
+    season,
+    // Wie bei FotMob: Anstosszeit in UTC, im Format von Understat.
+    date: toUnderstatDate(parseKickoff(fixture.date).toISOString()),
+    homeTeam: OUR_NAME_TO_UNDERSTAT[m.homeTeam],
+    awayTeam: OUR_NAME_TO_UNDERSTAT[m.awayTeam],
+    // Die Tore aus der Ergebnis-CSV, nicht aus der Quelle: dort steht das amtliche Ergebnis.
+    homeGoals: m.homeGoals,
+    awayGoals: m.awayGoals,
+    homeXG,
+    awayXG,
+    source,
+  };
+}
+
 // Macht aus den eingetragenen Werten Feed-Eintraege, und zwar nur fuer Partien, die fehlen.
 // Eine Partie ohne Eintrag oder mit null bleibt offen.
 export function fillFromNachtrag(
@@ -196,26 +230,7 @@ export function fillFromNachtrag(
       open.push(m);
       continue;
     }
-    const fixture = fixtures.find((f) => f.homeTeam === m.homeTeam && f.awayTeam === m.awayTeam);
-    if (!fixture) {
-      throw new Error(
-        `${m.homeTeam} - ${m.awayTeam} steht nicht in data/fixtures.json. Ohne Anstosszeit ` +
-          `laesst sich der Nachtrag nicht einsortieren, und die Formkurve zaehlt chronologisch.`
-      );
-    }
-    filled.push({
-      season,
-      // Wie bei FotMob: Anstosszeit in UTC, im Format von Understat.
-      date: toUnderstatDate(parseKickoff(fixture.date).toISOString()),
-      homeTeam: OUR_NAME_TO_UNDERSTAT[m.homeTeam],
-      awayTeam: OUR_NAME_TO_UNDERSTAT[m.awayTeam],
-      // Die Tore aus der Ergebnis-CSV, nicht aus der Datei: dort steht das amtliche Ergebnis.
-      homeGoals: m.homeGoals,
-      awayGoals: m.awayGoals,
-      homeXG: entry.homeXG,
-      awayXG: entry.awayXG,
-      source: "nachtrag",
-    });
+    filled.push(toFeedEntry(season, m, entry.homeXG, entry.awayXG, fixtures, "nachtrag"));
   }
   return { filled, open };
 }
@@ -235,7 +250,7 @@ export function unknownNachtragPairings(
 // Eine Zeile je Partie, damit die Vorlage im Bericht des Laufs lesbar bleibt.
 export function nachtragTemplate(
   season: string,
-  open: readonly MissingXg[],
+  open: readonly Pick<MissingXg, "homeTeam" | "awayTeam">[],
   fixtures: readonly FixtureRow[]
 ): string {
   return open
@@ -255,4 +270,48 @@ export function nachtragTemplate(
       return `    ${JSON.stringify(entry)}`;
     })
     .join(",\n");
+}
+
+// Was fuer offene Partien von Hand zu tun ist, Zeile fuer Zeile. Steht im Bericht eines roten
+// Laufs und muss dort ohne Code lesbar sein. Zwei Stellen brauchen denselben Text: der Alarm
+// (datenstandCheck.ts) und der Abbruch in refreshResults.ts.
+export function nachtragAnleitung(
+  season: string,
+  open: readonly Pick<MissingXg, "homeTeam" | "awayTeam">[],
+  entries: readonly XgNachtragEntry[],
+  fixtures: readonly FixtureRow[]
+): string[] {
+  const file = `data/${XG_NACHTRAG_FILE}`;
+  const pair = (m: { homeTeam: string; awayTeam: string }) => `${m.homeTeam} - ${m.awayTeam}`;
+  const listed = new Set(
+    entries.filter((e) => e.season === season).map((e) => pairKey(e.homeTeam, e.awayTeam))
+  );
+  const toFill = open.filter((m) => listed.has(pairKey(m.homeTeam, m.awayTeam)));
+  const toAdd = open.filter((m) => !listed.has(pairKey(m.homeTeam, m.awayTeam)));
+  const unknown = unknownNachtragPairings(season, entries, fixtures);
+
+  const lines = [
+    `Nachtragen: je Partie die beiden xG-Werte von der Spielseite ablesen (fotmob.com, ` +
+      `"Erwartete Tore (xG)", englisch "Expected goals (xG)") und in ${file} eintragen. ` +
+      `Ablauf: SAISONBETRIEB.md, "xG von Hand nachtragen".`,
+  ];
+  if (toFill.length > 0) {
+    lines.push(`Schon in ${file}, dort nur noch null durch die Zahlen ersetzen: ${toFill.map(pair).join("; ")}.`);
+  }
+  if (toAdd.length > 0) {
+    lines.push(
+      `Noch nicht in ${file}. Diese Zeilen in die Liste "eintraege" einfuegen (Komma zwischen ` +
+        `zwei Eintraegen) und null durch die Zahlen ersetzen, mit Dezimalpunkt:`,
+      "",
+      nachtragTemplate(season, toAdd, fixtures),
+      ""
+    );
+  }
+  if (unknown.length > 0) {
+    lines.push(
+      `In ${file} ohne passende Partie im Spielplan, vermutlich Heim und Gast vertauscht: ` +
+        `${unknown.map(pair).join("; ")}.`
+    );
+  }
+  return lines;
 }

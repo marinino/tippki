@@ -7,13 +7,36 @@
 // des Fensters am Saisonstart gebaut wurde.
 //
 // Die Formkurve selbst ist eingefroren; repariert wird deshalb nicht dort, sondern an der
-// Quelle: dieser Zustand darf gar nicht erst committet werden. refreshSeasonData bricht ab,
-// wenn er nach dem Abruf besteht, forwardLog warnt, falls er trotzdem im Repo steht
+// Quelle: dieser Zustand darf gar nicht erst committet werden. refreshSeasonData laesst ein
+// Ergebnis erst mit seinem xG ins Repo, forwardLog warnt, falls doch eines ohne dasteht
 // (manueller Commit), und selfCheck prueft den echten Datenstand.
 //
 // Pure Funktionen, damit sie ohne Netz und ohne Dateien pruefbar sind.
 
 import { OUR_NAME_TO_UNDERSTAT } from "./understatTeamNames";
+
+// Obergrenze fuer einen xG-Wert. In zwoelf Saisons Bundesliga lag das Maximum einer Mannschaft
+// bei 6,88; die Grenze faengt vor allem einen verrutschten Dezimalpunkt (123 statt 1.23).
+export const MAX_XG = 10;
+
+function xgValue(raw: unknown): number | null {
+  if (typeof raw === "string" ? raw.trim() === "" : typeof raw !== "number") return null;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 && value <= MAX_XG ? value : null;
+}
+
+// Das xG-Paar einer Partie, oder null, wenn es fehlt oder nicht stimmen kann. Gilt fuer jede
+// Quelle, die selbst liefert: ein leeres Feld wird sonst still zur 0, und das waere in der
+// Formkurve ein Spiel ohne jede Chance.
+//
+// Eine Null auf EINER Seite ist echt (Excelsior - Twente am 01.11.2026: 0 zu 6,23). Null auf
+// beiden Seiten kam in 3780 Bundesligaspielen nicht vor; so saehe ein Platzhalter aus.
+export function xgPairOf(home: unknown, away: unknown): [number, number] | null {
+  const h = xgValue(home);
+  const a = xgValue(away);
+  if (h === null || a === null || (h === 0 && a === 0)) return null;
+  return [h, a];
+}
 
 interface SeasonMatch {
   season: string;

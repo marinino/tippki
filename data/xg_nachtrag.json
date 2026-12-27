@@ -1,5 +1,5 @@
 {
-  "hinweis": "xG von Hand, solange Understat und FotMob nichts liefern. Ablauf: SAISONBETRIEB.md, 'xG von Hand nachtragen'. Je Partie homeXG und awayXG von der Spielseite ablesen (fotmob.com, 'Erwartete Tore (xG)'), Zahl mit Dezimalpunkt und ohne Anfuehrungszeichen; null = noch offen. Teamnamen wie in data/fixtures.json. Greift nur fuer Partien, die im xG-Feed fehlen; sobald Understat wieder antwortet, ersetzt es die Werte.",
+  "hinweis": "xG von Hand, wenn keine Quelle rechtzeitig liefert. Der Normalfall ist football-data, ein bis zwei Tage nach dem Spiel; ob etwas fehlt, meldet der Datenstand in den Laeufen 'Ergebnisse' und 'Nachbereitung'. Ablauf: SAISONBETRIEB.md, 'xG von Hand nachtragen'. Je Partie homeXG und awayXG von der Spielseite ablesen (fotmob.com, 'Erwartete Tore (xG)'), Zahl mit Dezimalpunkt und ohne Anfuehrungszeichen; null = noch offen und schadet nicht. Teamnamen wie in data/fixtures.json. Greift nur fuer Partien, die im xG-Feed fehlen; sobald Understat wieder antwortet, ersetzt es die Werte. Spieltag 16 steht schon da, weil er am Donnerstagabend endet und Spieltag 17 am Freitag recherchiert wird.",
   "eintraege": [
     {"season": "2026", "matchday": 12, "homeTeam": "Bayern Munich", "awayTeam": "Paderborn", "homeXG": 2.89, "awayXG": 2.37, "quelle": "https://www.fotmob.com/matches/paderborn-vs-bayern-munchen/2rio35#5881244"},
     {"season": "2026", "matchday": 12, "homeTeam": "RB Leipzig", "awayTeam": "Mainz", "homeXG": 1.26, "awayXG": 2.27, "quelle": "https://www.fotmob.com/matches/mainz-05-vs-rb-leipzig/85g39yf#5881248"},
@@ -9,6 +9,15 @@
     {"season": "2026", "matchday": 12, "homeTeam": "Union Berlin", "awayTeam": "Hamburg", "homeXG": 2.30, "awayXG": 3.50, "quelle": "https://www.fotmob.com/matches/union-berlin-vs-hamburger-sv/2nt4os#5881250"},
     {"season": "2026", "matchday": 12, "homeTeam": "Ein Frankfurt", "awayTeam": "Werder Bremen", "homeXG": 2.34, "awayXG": 1.06, "quelle": "https://www.fotmob.com/matches/werder-bremen-vs-eintracht-frankfurt/2tyzjo#5881245"},
     {"season": "2026", "matchday": 12, "homeTeam": "Schalke 04", "awayTeam": "Dortmund", "homeXG": 1.42, "awayXG": 2.18, "quelle": "https://www.fotmob.com/matches/borussia-dortmund-vs-schalke-04/3atoxg#5881249"},
-    {"season": "2026", "matchday": 12, "homeTeam": "Elversberg", "awayTeam": "Stuttgart", "homeXG": 4.58, "awayXG": 3.28, "quelle": "https://www.fotmob.com/matches/elversberg-vs-vfb-stuttgart/2twknr#5881246"}
+    {"season": "2026", "matchday": 12, "homeTeam": "Elversberg", "awayTeam": "Stuttgart", "homeXG": 4.58, "awayXG": 3.28, "quelle": "https://www.fotmob.com/matches/elversberg-vs-vfb-stuttgart/2twknr#5881246"},
+    {"season": "2026", "matchday": 16, "homeTeam": "RB Leipzig", "awayTeam": "Stuttgart", "homeXG": null, "awayXG": null, "quelle": ""},
+    {"season": "2026", "matchday": 16, "homeTeam": "Augsburg", "awayTeam": "M'gladbach", "homeXG": null, "awayXG": null, "quelle": ""},
+    {"season": "2026", "matchday": 16, "homeTeam": "FC Koln", "awayTeam": "Dortmund", "homeXG": null, "awayXG": null, "quelle": ""},
+    {"season": "2026", "matchday": 16, "homeTeam": "Mainz", "awayTeam": "Hoffenheim", "homeXG": null, "awayXG": null, "quelle": ""},
+    {"season": "2026", "matchday": 16, "homeTeam": "Elversberg", "awayTeam": "Ein Frankfurt", "homeXG": null, "awayXG": null, "quelle": ""},
+    {"season": "2026", "matchday": 16, "homeTeam": "Bayern Munich", "awayTeam": "Leverkusen", "homeXG": null, "awayXG": null, "quelle": ""},
+    {"season": "2026", "matchday": 16, "homeTeam": "Freiburg", "awayTeam": "Hamburg", "homeXG": null, "awayXG": null, "quelle": ""},
+    {"season": "2026", "matchday": 16, "homeTeam": "Union Berlin", "awayTeam": "Paderborn", "homeXG": null, "awayXG": null, "quelle": ""},
+    {"season": "2026", "matchday": 16, "homeTeam": "Schalke 04", "awayTeam": "Werder Bremen", "homeXG": null, "awayXG": null, "quelle": ""}
   ]
 }

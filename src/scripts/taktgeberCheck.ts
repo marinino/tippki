@@ -3,7 +3,7 @@
 //
 //   npm run taktgeber-check
 //
-// Laeuft in der Nachbereitung, montags, dienstags und donnerstags -- also vor jedem
+// Laeuft in der Nachbereitung, montags, dienstags, donnerstags und freitags -- also vor jedem
 // Spielwochenende und nicht erst nach dem ersten verpassten Anpfiff wie forward-log-check.
 // Lokal geht es ohne Token, weil das Repository oeffentlich ist. Nach einer Aenderung bei
 // cron-job.org ist das der schnellste Test, ob die Aufrufe auch ankommen.

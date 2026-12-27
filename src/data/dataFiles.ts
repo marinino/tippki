@@ -27,18 +27,18 @@ export const DATA_FILES: readonly DataFile[] = [
   },
   {
     name: "D1_2627.csv",
-    beschreibung: "Laufende Saison: Ergebnisse und Buchmacher-Schlussquoten.",
+    beschreibung: "Laufende Saison: Ergebnisse, Buchmacher-Schlussquoten und xG von football-data.",
     gepflegt: true,
   },
   {
     name: "xg_bundesliga.json",
-    beschreibung: "xG je Partie, alle Saisons. Understat; Luecken aus FotMob oder von Hand.",
+    beschreibung: "xG je Partie, alle Saisons. Understat; Luecken aus football-data, FotMob oder von Hand.",
     gepflegt: true,
   },
   {
     name: "xg_nachtrag.json",
     beschreibung:
-      "xG von Hand, fuer Partien, die weder Understat noch FotMob liefern. Fuellt nur Luecken; null = noch offen.",
+      "xG von Hand, wenn keine Quelle rechtzeitig liefert. Fuellt nur Luecken; null = noch offen.",
     gepflegt: false,
   },
   {

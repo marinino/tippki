@@ -130,6 +130,41 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           rm -f bericht.txt
 
+      # Unmittelbar vor der Recherche noch einmal die Ergebnisse, denn mit ihr entstehen die
+      # Vorhersagen, die zaehlen. In einer Englischen Woche liegen zwischen dem letzten Abpfiff
+      # und dem naechsten Recherchefenster keine 19 Stunden (Spieltag 16 zu 17: Donnerstag
+      # 22:20 Uhr, Freitag 17:10 Uhr); was football-data bis dahin veroeffentlicht hat, soll
+      # drin sein. Anlass: Spieltag 14 wurde am 18.12.2026 ohne die Ergebnisse von Spieltag 13
+      # gerechnet. Committet wird unten, zusammen mit dem Spielkontext.
+      #
+      # continue-on-error und eine kurze Frist: ohne frische Ergebnisse wird mit dem Stand im
+      # Repo recherchiert, wie bisher. Das Fenster darf daran nicht verloren gehen.
+      - name: Ergebnisse vor der Recherche nachziehen
+        id: ergebnisse
+        if: steps.pruefung.outputs.due == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          set +e
+          npm run refresh > bericht.txt 2>&1
+          status=$?
+          cat bericht.txt
+          {
+            echo "### Ergebnisse vor der Recherche"
+            echo ""
+            echo '```'
+            cat bericht.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f bericht.txt
+          exit $status
+
+      # Nur diese beiden Dateien: der frische Spielplan von oben soll bleiben. refresh setzt
+      # sie nach einem Fehler selbst zurueck, nach einem Abbruch durch die Frist aber nicht.
+      - name: Halben Stand verwerfen
+        if: steps.ergebnisse.outcome == 'failure' || steps.ergebnisse.outcome == 'cancelled'
+        run: git checkout -- 'data/D1_*.csv' data/xg_bundesliga.json
+
       # continue-on-error, damit ein Recherchefehler nicht auch noch das Protokollieren
       # verhindert. Die beiden Dinge haben nichts miteinander zu tun: die Vorhersage des
       # Basismodells ist unabhaengig vom Spielkontext, und sie geht sonst fuer den ganzen
