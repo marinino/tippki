@@ -5,10 +5,16 @@
 # (OpenLigaDB liefert `matchIsFinished`). Ein Lauf, bei dem sich nichts geaendert hat,
 # committet nichts. Deshalb keine Faelligkeitspruefung -- der Zeitplan darf stumpf sein.
 #
+# Uebernommen wird eine Partie erst MIT ihrem xG. Solange Understat fehlt, kommt es von
+# football-data, und das ein bis zwei Tage nach dem Spiel. Am Spielabend ist es deshalb
+# normal, dass dieser Lauf Partien findet, sie zurueckhaelt und gruen endet. Rot wird er erst,
+# wenn eine davon fuer den naechsten Spieltag gebraucht wird (Schritt "Datenstand" unten).
+#
 # Halbstuendlich zwischen 15:00 und 22:59 UTC an Spieltagen. Das deckt jede Partie ab:
-# der letzte Anpfiff eines Bundesliga-Spieltags liegt bei 19:30 deutscher Zeit, abgepfiffen
-# ist gegen 21:20, also 19:20 UTC im Sommer. Wer eine Stunde spaeter noch Ergebnisse
-# erwartet, bekommt sie hier -- und in der Praxis frueher.
+# der letzte Anpfiff eines Bundesliga-Spieltags liegt bei 20:30 deutscher Zeit, abgepfiffen
+# ist gegen 22:20, also 20:20 UTC im Sommer und 21:20 UTC im Winter. Donnerstags seit dem
+# 27.12.2026: Spieltag 16 endet am Donnerstag, und nach Wochenspieltagen veroeffentlicht
+# football-data am Donnerstag gegen 11 UTC.
 #
 # Zusaetzlich bei jedem Push, der data/xg_nachtrag.json aendert: wer dort xG von Hand
 # eintraegt (SAISONBETRIEB.md, "xG von Hand nachtragen"), will die Ergebnisse gleich im Repo
@@ -19,7 +25,7 @@ name: Ergebnisse
 
 on:
   schedule:
-    - cron: "*/30 15-22 * * 2,3,5,6,0"
+    - cron: "*/30 15-22 * * 2-6,0"
   push:
     branches: [main]
     paths:
@@ -68,10 +74,9 @@ jobs:
         continue-on-error: true
         run: npm run fetch-fixtures
 
-      # set +e wie bei der Pruefung unten: bricht der Abruf ab, gehoert seine Meldung erst
-      # recht in die Zusammenfassung. Sie nennt die Partien ohne xG samt Vorlage fuer
-      # data/xg_nachtrag.json. Bis zum 09.12.2026 endete der Schritt in diesem Fall schon an
-      # `| tee`, und die Meldung stand nur im Rohlog.
+      # set +e wie bei den Pruefungen unten: bricht der Abruf ab, gehoert seine Meldung erst
+      # recht in die Zusammenfassung. Bis zum 09.12.2026 endete der Schritt in diesem Fall
+      # schon an `| tee`, und die Meldung stand nur im Rohlog.
       - name: Ergebnisse und xG holen
         run: |
           set +e
@@ -109,12 +114,35 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
 
-      # Ist der Abruf gescheitert, stehen CSV und xG halb geschrieben auf der Platte: die
-      # Ergebnisse sind drin, ihr xG nicht. Committet wird das nicht (Committen ist oben
-      # uebersprungen); zurueckgesetzt, damit die Pruefung darunter den Stand im Repo prueft.
+      # Zweites Netz. Der Abruf setzt data/ nach einem Fehler inzwischen selbst zurueck
+      # (refreshSeasonData); stirbt der Prozess mittendrin, bleibt aber ein halber Stand liegen.
+      # Committet wird er nicht (Committen ist oben uebersprungen); zurueckgesetzt, damit die
+      # Pruefungen darunter den Stand im Repo pruefen.
       - name: Halben Stand verwerfen
         if: ${{ failure() }}
         run: git checkout -- data/
+
+      # Fehlt ein Ergebnis, das vor der naechsten Recherche da sein muss? Der Abruf oben wartet
+      # geduldig auf xG und endet gruen; diese Pruefung sagt, wann das Warten ein Ende hat
+      # (Regel: src/data/datenstand.ts). Bis zum 27.12.2026 war stattdessen jeder Lauf mit
+      # fehlendem xG rot, vom 02. bis 09. und wieder vom 12. bis 26.12. Dass Spieltag 13 am
+      # Ende wirklich fehlte, ging darin unter.
+      - name: Datenstand vollstaendig?
+        if: ${{ !cancelled() }}
+        run: |
+          set +e
+          npm run datenstand-check > datenstand.txt 2>&1
+          status=$?
+          cat datenstand.txt
+          {
+            echo "### Datenstand"
+            echo ""
+            echo '```'
+            cat datenstand.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f datenstand.txt
+          exit $status
 
       # Der Alarm fuer das, was kein Zeitplan-Test sehen kann: ob GitHub die Recherche-Ticks
       # auch wirklich ausgefuehrt hat. Steht fuer eine angepfiffene Partie keine Logzeile

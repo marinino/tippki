@@ -113,54 +113,71 @@ npm run refresh-market
 npm run forward-eval
 ```
 
-`refresh` holt Ergebnisse (OpenLigaDB) und xG (Understat), `refresh-market` die
-Buchmacher-Schlussquoten von football-data. Die kommen ein bis drei Tage nach dem Spieltag —
-zu früh abgerufen fehlen sie noch. `forward-eval` rechnet ab: Spielkontext gegen
-Basismodell, beide gegen den Buchmacher.
+`refresh` holt Ergebnisse (OpenLigaDB), xG (Understat) und die Buchmacher-Schlussquoten
+(football-data). `refresh-market` holt nur die Quoten noch einmal und meldet, wenn die Quelle
+nicht zu erreichen war. `forward-eval` rechnet ab: Spielkontext gegen Basismodell, beide
+gegen den Buchmacher.
 
-Fehlt dem xG-Feed ein Spiel, das schon in den Ergebnissen steht (Understat hängt nach
-Abpfiff hinterher oder antwortet gar nicht), füllt `refresh` genau dieses Spiel auf: zuerst
-aus `data/xg_nachtrag.json` (von Hand, nächster Abschnitt), danach aus FotMob. Bleibt dann
-noch eine Lücke, **bricht `refresh` ab**. Die Meldung nennt die Partien und liefert fertige
-Zeilen für die Nachtragsdatei. Das ist Absicht: die eingefrorene Formkurve zöge sonst
-Spiele der Vorsaison ins Fenster (VERBESSERUNGEN.md, Punkt 2). Im Workflow wird dann nichts
-committet. Lokal liegt danach ein halber Stand in `data/`; den nicht committen, sondern den
-Lauf später wiederholen.
+**Ein Ergebnis kommt nur zusammen mit seinem xG ins Repo.** Ohne zöge die eingefrorene
+Formkurve Spiele der Vorsaison ins Fenster (VERBESSERUNGEN.md, Punkt 2). Fehlt einer Partie
+das xG von Understat, sucht `refresh` es in dieser Reihenfolge:
+
+1. in `data/xg_nachtrag.json`, von Hand eingetragen (unten);
+2. bei football-data, Spalten `HxG` und `AxG` derselben Datei, aus der die Schlussquoten
+   kommen;
+3. bei FotMob. Das antwortet seit Ende November nur noch auf signierte Abrufe (401), und die
+   Signatur wird nicht nachgebaut.
+
+Findet sich nirgends etwas, bleibt diese eine Partie draußen, und die übrigen kommen trotzdem
+rein. Der Lauf endet grün, nennt sie unter „warten noch auf xG“, und der nächste versucht es
+wieder. Rot wird `refresh` nur bei einem echten Fehler; Ergebnisse und xG stehen danach
+wieder auf dem Stand von vorher.
+
+Solange Understat in Wartung ist (seit Anfang November), ist football-data der Normalfall. Es
+liefert erst ein bis zwei Tage nach dem Spiel: in der Nacht zum Dienstag das Wochenende,
+donnerstags gegen Mittag den Dienstag und Mittwoch. Dass am Samstagabend noch nichts im Repo
+steht, ist also normal.
+
+### Fehlt ein Ergebnis?
+
+`npm run datenstand-check` vergleicht den Spielplan mit dem Repo: steht zu jeder gespielten
+Partie ein Ergebnis mit xG da? Die Prüfung läuft in `ergebnisse.yml` und
+`nachbereitung.yml`. Solange vor der Recherche zum nächsten Spieltag noch eine Lieferung von
+football-data aussteht, bleibt sie grün. Rot heißt deshalb immer dasselbe: **jetzt muss jemand
+etwas tun, von selbst kommt es nicht mehr rechtzeitig.** Die Meldung nennt die Partien, die
+Frist und die Zeilen zum Einfügen. Die Regel steht in [datenstand.ts](src/data/datenstand.ts).
+
+**Absehbar ist das einmal: in der Englischen Woche im Januar.** Schalke 04 gegen Werder
+Bremen (Spieltag 16) endet am Donnerstag, 14.01.2027, gegen 22:20 Uhr. Die Recherche für
+Spieltag 17 beginnt am Freitag um 17:10 Uhr, und football-data liefert erst in der Nacht zum
+Dienstag wieder. Diese eine Partie ist deshalb nach dem Abpfiff von Hand einzutragen,
+**spätestens am Freitag, 15.01., bis 17:00 Uhr**, wie im nächsten Abschnitt. Der Alarm meldet
+sich am Freitagmorgen von selbst. Die übrigen acht Partien des Spieltags kommen am Donnerstag
+automatisch.
 
 ### xG von Hand nachtragen
 
-Seit Dezember 2026 der Normalfall. Understat zeigt seit Anfang November eine Wartungsseite,
-und FotMob beantwortet seine Daten-API seit Ende November nur noch mit signierter
-Kopfzeile (401). Die Signatur wird nicht nachgebaut. Solange das so bleibt, wird nach jedem
-Spieltag der Ergebnislauf **rot**, mit der Meldung „xG fehlt für N Partie(n)“. Das ist kein
-Defekt, sondern die Aufforderung nachzutragen:
+Nur nötig, wenn `datenstand-check` Alarm schlägt:
 
 1. Im roten Lauf („Ergebnisse“ oder „Nachbereitung“) die Zusammenfassung öffnen. Unter
-   „Ergebnisse“ stehen die fehlenden Partien und die Zeilen zum Einfügen.
+   „Datenstand“ stehen die fehlenden Partien, die Frist und die Zeilen zum Einfügen.
 2. Je Partie die Spielseite auf fotmob.com öffnen (Bundesliga → Spiele → Spieltag) und
    „Erwartete Tore (xG)“ ablesen: links Heim, rechts Gast.
 3. `data/xg_nachtrag.json` bearbeiten, am einfachsten über den Admin-Bereich („An die Daten
    kommen“, Link in den GitHub-Editor). Die Zeilen unter `"eintraege"` einfügen, `null`
    durch die Zahlen ersetzen (Dezimalpunkt, keine Anführungszeichen), unter `quelle` die
-   Adresse der Spielseite. Committen.
+   Adresse der Spielseite. Committen. Für Spieltag 16 stehen die Zeilen schon in der Datei.
 4. Der Commit startet `ergebnisse.yml` sofort. Wird der Lauf grün, sind Ergebnisse und xG im
    Repo. Ein Tippfehler (Komma statt Punkt, vertauschtes Heim und Gast, unbekannter Name)
    macht ihn rot, und die Meldung nennt Eintrag und Feld.
 
-Neun Partien sind etwa zehn Minuten. Am besten vor dem Basis-Log des nächsten Spieltags
-eintragen (48 Stunden vor seinem ersten Anpfiff, bei einem Freitagsspiel also
-Donnerstagmorgen). Spätestens vor dessen Recherche: die Zeilen, die sie nachträgt, rechnen
-beide Varianten mit dem dann aktuellen Stand neu.
+Eine Zeile mit `null` gilt als offen und stört nicht. Die Werte landen in
+`xg_bundesliga.json` mit `source: "nachtrag"`, nur für Partien, die dort fehlen. Sobald
+Understat eine Partie führt, gilt dessen Wert; die Datei kann stehen bleiben.
 
-Die Werte landen in `xg_bundesliga.json` mit `source: "nachtrag"`, nur für Partien, die dort
-fehlen. Antwortet Understat wieder, ersetzt der nächste Abruf die ganze Saison, und die
-Nachträge sind von selbst weg; die Datei kann stehen bleiben. Es sind dieselben Opta-Werte
-wie bei den FotMob-Lückenfüllern der Spieltage 9 bis 11, im Mittel rund 6 % niedriger als
-Understat (70 gemeinsame Spiele, [fotmobXg.ts](src/data/fotmobXg.ts)).
-
-Ist Understat bis zum Ende der Winterpause nicht zurück, eine dauerhafte Quelle suchen,
-statt weiter von Hand nachzutragen. Dann geht es nicht mehr um eine Überbrückung, sondern
-um die ganze Rückrunde.
+FotMob und football-data führen dieselben Opta-Werte: 8 von 9 abgelesenen sind identisch. Sie
+liegen im Mittel rund 6 % unter Understat (70 gemeinsame Spiele,
+[fotmobXg.ts](src/data/fotmobXg.ts)).
 
 ---
 
@@ -173,9 +190,9 @@ Workflows an, statt selbst zu schreiben.
 
 | Workflow | Wann | Was |
 |---|---|---|
-| `spielkontext.yml` | **vom externen Taktgeber** alle 15 min, 08–18 UTC (siehe „Taktgeber“); dazu GitHubs eigener Zeitplan zu :07/:22/:37/:52 als unzuverlässige zweite Chance | prüft die Fälligkeit; im Fenster `refresh-llm`; ab 48 h vor Anpfiff oder im Fenster `forward-log`; bei jedem Tick `kickoff-snapshot` |
-| `ergebnisse.yml` | alle 30 min, 15–22 UTC, Di/Mi/Fr/Sa/So; dazu sofort bei jedem Push auf `data/xg_nachtrag.json` | `refresh` — Ergebnisse und xG; danach `forward-log-check` (Alarm) |
-| `nachbereitung.yml` | Mo + Di + Do, 07:00 UTC | `fetch-fixtures`, `refresh`, `refresh-market`, `forward-eval`, `forward-log-check`, `taktgeber-check`, Vorschau aufs nächste Fenster |
+| `spielkontext.yml` | **vom externen Taktgeber** alle 15 min, 08–18 UTC (siehe „Taktgeber“); dazu GitHubs eigener Zeitplan zu :07/:22/:37/:52 als unzuverlässige zweite Chance | prüft die Fälligkeit; im Fenster erst `refresh`, dann `refresh-llm`; ab 48 h vor Anpfiff oder im Fenster `forward-log`; bei jedem Tick `kickoff-snapshot` |
+| `ergebnisse.yml` | alle 30 min, 15–22 UTC, Di–So; dazu sofort bei jedem Push auf `data/xg_nachtrag.json` | `refresh` — Ergebnisse mit xG und Schlussquoten; danach `forward-log-check` und `datenstand-check` (Alarm) |
+| `nachbereitung.yml` | Mo + Di + Do + Fr, 07:00 UTC | `fetch-fixtures`, `refresh`, `refresh-market`, `forward-eval`, `forward-log-check`, `datenstand-check`, `taktgeber-check`, Vorschau aufs nächste Fenster |
 
 **Der Alarm.** `npm run forward-log-check` wird rot, sobald eine angepfiffene Partie keine
 einzige Zeile im Vorwärts-Log hat. Das ist die einzige Prüfung, die sieht, ob GitHub die
@@ -191,6 +208,9 @@ ihm liefen in beiden Workflows weder der Alarm noch `forward-eval`, `taktgeber-c
 `npm test`. Rot waren die Läufe zwar, aber nur wegen des Abrufs; ein Ausfall von Recherche
 oder Taktgeber wäre darin untergegangen. Ein gescheiterter Abruf wird jetzt verworfen
 (`git checkout -- data/`), und die Prüfungen sehen den Stand im Repo.
+
+Seit dem 27.12.2026 wird ein Lauf nicht mehr rot, nur weil xG noch fehlt. Ob ein Ergebnis
+wirklich zu spät kommt, entscheidet `datenstand-check` („Fehlt ein Ergebnis?“ oben).
 
 Seit dem 18.11.2026 prüft derselbe Alarm auch, ob ein angepfiffener Spieltag **überhaupt
 recherchiert** wurde, also ob mindestens eine Zeile einen Spielkontext trägt. Vorher fiel
@@ -252,8 +272,10 @@ startet `spielkontext.yml`. Ob recherchiert wird, entscheidet weiter allein
 Fine-grained tokens → *Generate new token*):
 
 - Name: `tippki-taktgeber`
-- Ablauf: bis Saisonende (fein eingeschränkte Tokens laufen höchstens ein Jahr). Einen
+- Ablauf: höchstens ein Jahr, länger laufen fein eingeschränkte Tokens nicht. Einen
   Kalendereintrag eine Woche vorher setzen — ein abgelaufenes Token heißt: keine Recherche.
+  Das jetzige läuft bis etwa November 2027, also mitten in die Hinrunde 2027/28 hinein. Am
+  besten schon im Sommer 2027 erneuern.
 - Repository access: *Only select repositories* → `marinino/tippki`
 - Permissions → Repository permissions → **Actions: Read and write**. Sonst nichts.
 
@@ -293,7 +315,7 @@ Lauf. Meldet der Verlauf des Jobs 401, steht im Authorization-Header nicht
 **4. Überwachen.** Jeder Spielkontext-Lauf trägt seinen Grund im Titel: „Spielkontext
 (taktgeber)“, „(manuell)“ oder „(planmaessig)“. `npm run taktgeber-check` zählt die
 Taktgeber-Läufe der letzten 24 Stunden und wird rot, wenn kein einziger ankam. Die
-Nachbereitung führt das montags, dienstags und donnerstags aus, also vor jedem
+Nachbereitung führt das montags, dienstags, donnerstags und freitags aus, also vor jedem
 Spielwochenende. Weniger als die Hälfte der erwarteten 44 Läufe ist ein Hinweis, kein
 Alarm. Lokal läuft die Prüfung ohne Token; nach dem *Test run* oder dem ersten Takt ist sie
 der schnellste Weg zu sehen, ob die Aufrufe ankommen. Bis zum 24.11.2026 gab es sie nicht:
@@ -322,7 +344,7 @@ Deshalb läuft `fetch-fixtures` an **vier** Stellen:
    bisherigen Spielplan weiter, statt die Recherche ausfallen zu lassen.
 2. In `ergebnisse.yml`, halbstündlich am Spielabend. OpenLigaDB liefert Ansetzungen und
    Ergebnisse aus demselben Endpunkt — der Job läuft ohnehin, es kostet nichts.
-3. In `nachbereitung.yml`, montags, dienstags und donnerstags.
+3. In `nachbereitung.yml`, montags, dienstags, donnerstags und freitags.
 4. Von Hand über `npm run fetch-fixtures`.
 
 Die Punkte 2 bis 4 halten die **Anzeige** aktuell. Die Korrektheit der Automatik hängt
@@ -578,7 +600,8 @@ Alles, was die Vorhersage nicht verändert:
   harmlos.
 - **UI** (`src/app/`) — Darstellung, Sortierung, was angezeigt wird.
 - **Skripte und CLI-Ausgaben** (`src/scripts/`) — solange sie nichts an der Pipeline drehen.
-- **Datenaktualisierung** — `refresh`, `refresh-market`, Teamnamen-Zuordnungen, Fixtures.
+- **Datenaktualisierung** — `refresh`, `refresh-market`, Teamnamen-Zuordnungen, Fixtures, und
+  aus welcher Quelle ein fehlendes xG kommt. Werte, die schon im Feed stehen, bleiben.
 - **Zeitpläne** — die `cron`-Zeilen in `.github/workflows/`, solange das Recherchefenster
   weiter getroffen wird. Der selfCheck prüft genau das.
 - **Admin-Modus und Hosting** — Passwort, Token, Oberfläche. Sie verändern keine Zahl.
@@ -651,6 +674,11 @@ bedeutungslos, und sie sehen trotzdem unauffällig aus.
    abgeschriebene Verletztenliste *ist* keine Vereinsmeldung) oder eine zu vorsichtige
    Formulierung im Extraktionsprompt, entscheidet sich mit ein paar Spieltagen Daten — die
    `certainty` jedes Faktors steht im Vorwärts-Log. Nicht vorher am Mapping drehen.
+
+   **Stand 27.12.2026:** Der Anteil von `reported` kippt je Spieltag: 17 von 23 Fakten an
+   Spieltag 10, keiner von 74 an Spieltag 11, dann 8 von 61, 52 von 82 und 13 von 58. Wie stark der
+   Layer wirkt, hängt damit auch an der Wortwahl. Was daraus folgt, wird erst nach der Saison
+   entschieden (VERBESSERUNGEN.md, Punkt 23).
 5. **Abweichungen vom Markt, nach Ursache** — seit dem 18.11.2026 steht in
    `npm run predict` unter jeder Partie dieselbe Vorhersage ohne Formkurve. Wo wir deutlich
    anders liegen als der Buchmacher, zuerst dort nachsehen. Verschwindet die Abweichung ohne
@@ -929,6 +957,29 @@ Anpfiff ist vorbei, und ihre Zeilen tragen zum Vergleich nichts bei.
 
 **Warum Reparatur und kein Tuning:** beide Begründungen kommen ohne ein Ergebnis dieser
 Saison aus. Verloren gingen Daten, nicht Treffer.
+
+### Vorgefallen: Spieltag 14 ohne Spieltag 13, repariert am 27.12.2026
+
+Vom 12. bis 26.12. war wieder jeder Ergebnislauf rot, und diesmal trug niemand nach. Spieltag
+13 und 14 kamen nicht ins Repo. Dabei stand ihr xG jeweils in der Nacht zum Dienstag darauf bei
+football-data, in derselben Datei wie die Schlussquoten, in zwei Spalten, die niemand las. Die
+Datei wurde erst nach der xG-Prüfung abgerufen, und die brach vorher ab.
+
+**Der Schaden.** Spieltag 14 ist ohne die Ergebnisse von Spieltag 13 protokolliert,
+recherchiert und eingefroren. Je Partie liegt der am stärksten betroffene Ausgang im Mittel
+3,9 Prozentpunkte neben dem Wert mit vollständigen Daten, am weitesten bei Leipzig gegen
+Dortmund (Heimsieg 49,4 statt 38,5 %). Das bleibt so stehen: das Log hält fest, was
+vorhergesagt war, und nachgerechnet wird nichts. Getroffen hat der unvollständige Stand auf
+diesen neun Partien zufällig sogar besser (RPS 0,1586 gegen 0,1726). Das ist kein Argument für
+ihn, sondern zeigt, wie wenig neun Partien sagen.
+
+**Die Reparatur** steht oben unter „Nach dem Spielwochenende“ und „Fehlt ein Ergebnis?“.
+Spieltag 13 und 14 sind damit nachgeholt, bevor Spieltag 15 protokolliert wird. Modell,
+Parameter und Hash sind unverändert, und das xG kommt aus derselben Quelle wie beim Eintragen
+von Hand.
+
+**Die Lehre.** Ein Lauf, der wochenlang rot ist, weil er wartet, meldet nichts mehr. Warten ist
+jetzt grün, und Rot heißt, dass jemand etwas tun muss.
 
 ## Am Saisonende
 

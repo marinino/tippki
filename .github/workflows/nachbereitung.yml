@@ -1,14 +1,19 @@
 # Nach dem Spielwochenende: Schlussquoten nachholen, abrechnen, und den naechsten
 # Recherchezeitpunkt anzeigen.
 #
-# Drei Laeufe: montags, dienstags und donnerstags um 07:00 UTC. Die Buchmacher-Schlussquoten
-# kommen bei football-data mit ein bis drei Tagen Verzug -- ein einzelner Lauf am Montag
-# wuerde sie an manchen Wochen noch nicht finden, und `refresh-market` ist idempotent.
+# Vier Laeufe: montags, dienstags, donnerstags und freitags um 07:00 UTC. football-data kommt
+# mit ein bis drei Tagen Verzug, meist in der Nacht zum Dienstag -- ein einzelner Lauf am
+# Montag faende die Schlussquoten noch nicht, und solange Understat fehlt, auch das xG nicht,
+# ohne das kein Ergebnis ins Repo kommt.
 #
 # Der Donnerstagslauf gilt vor allem dem Spielplan: die DFL setzt die genauen Anstosszeiten
 # erst sechs bis acht Wochen im Voraus an, und aus dem ersten Anpfiff eines Spieltags
 # berechnet sich das Recherchefenster. Donnerstags ist der Spielplan damit frisch, bevor
 # das Fenster des kommenden Spieltags faellig wird.
+#
+# Der Freitagslauf (seit dem 27.12.2026) ist die letzte Pruefung vor der Recherche. Gebraucht
+# wird er nach Wochenspieltagen, die bis Donnerstagabend dauern, und vor Spieltagen, die erst
+# am Samstag beginnen.
 #
 # Die Auswertung aendert keine Daten. Sie steht hier, damit der Stand der Saison ohne
 # Rechner sichtbar ist: der Bericht landet in der Zusammenfassung des Laufs.
@@ -17,7 +22,7 @@ name: Nachbereitung
 
 on:
   schedule:
-    - cron: "0 7 * * 1,2,4"
+    - cron: "0 7 * * 1,2,4,5"
   workflow_dispatch:
     inputs:
       grund:
@@ -72,8 +77,9 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           rm -f spielplan.txt
 
-      # Die Meldung des Abrufs gehoert in die Zusammenfassung, gerade wenn er scheitert: sie
-      # nennt die Partien ohne xG samt Vorlage fuer data/xg_nachtrag.json (wie ergebnisse.yml).
+      # Die Meldung des Abrufs gehoert in die Zusammenfassung, gerade wenn er scheitert (wie
+      # ergebnisse.yml). `refresh` holt die Schlussquoten schon mit; `refresh-market` danach
+      # legt nichts Neues an und meldet, falls football-data nicht zu erreichen war.
       - name: Ergebnisse, xG und Schlussquoten
         run: |
           set +e
@@ -107,9 +113,9 @@ jobs:
             git push
           fi
 
-      # Ist ein Schritt oben gescheitert, steht data/ halb geschrieben auf der Platte (etwa
-      # Ergebnisse ohne ihr xG). Committet wird das nicht; zurueckgesetzt, damit Abrechnung
-      # und Pruefungen darunter den Stand im Repo sehen.
+      # Ist ein Schritt oben gescheitert, kann data/ halb geschrieben auf der Platte stehen.
+      # Committet wird das nicht; zurueckgesetzt, damit Abrechnung und Pruefungen darunter den
+      # Stand im Repo sehen.
       - name: Halben Stand verwerfen
         if: ${{ failure() }}
         run: git checkout -- data/
@@ -183,10 +189,33 @@ jobs:
           rm -f pruefung.txt
           exit $status
 
+      # Fehlt ein Ergebnis, das vor der naechsten Recherche da sein muss? Regel und Anlass:
+      # src/data/datenstand.ts. Hier ist die Pruefung wichtiger als am Spielabend: donnerstags
+      # und freitags frueh bleibt noch Zeit, die Werte von Hand nachzutragen.
+      # continue-on-error wie oben; rot wird der Lauf ueber den letzten Schritt.
+      - name: Datenstand vollstaendig?
+        id: datenstand
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          set +e
+          npm run datenstand-check > datenstand.txt 2>&1
+          status=$?
+          cat datenstand.txt
+          {
+            echo "### Datenstand"
+            echo ""
+            echo '```'
+            cat datenstand.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f datenstand.txt
+          exit $status
+
       # Die Ursache statt des Schadens: kam in den letzten 24 Stunden ueberhaupt ein Lauf vom
       # externen Taktgeber an? forward-log-check sieht einen toten Taktgeber erst nach dem
-      # ersten verpassten Anpfiff; hier faellt er montags, dienstags und donnerstags auf, also
-      # vor dem naechsten Spielwochenende. Anlass: der Taktgeber galt ab dem 18.11.2026 als
+      # ersten verpassten Anpfiff; hier faellt er an jedem Lauftag auf, also vor dem
+      # naechsten Spielwochenende. Anlass: der Taktgeber galt ab dem 18.11.2026 als
       # eingerichtet, kam nie an, und Spieltag 10 verlor acht Anpfiff-Schnappschuesse.
       # continue-on-error wie oben; rot wird der Lauf ueber den letzten Schritt.
       - name: Taktgeber lebendig?
@@ -233,6 +262,16 @@ jobs:
             echo "Der Vorwärtstest ist unvollständig: eine angepfiffene Partie ohne Logzeile, ein"
             echo "Spieltag ohne Recherche oder eine Partie ohne Anpfiff-Schnappschuss. Was genau"
             echo "fehlt und was zu tun ist, steht oben unter \"Vorwärts-Log\"."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Fehlende Ergebnisse melden
+        if: ${{ !cancelled() && steps.datenstand.outcome == 'failure' }}
+        run: |
+          {
+            echo ""
+            echo "Im Repo fehlen Ergebnisse, die vor der nächsten Recherche da sein müssen. Welche,"
+            echo "bis wann und was zu tun ist, steht oben unter \"Datenstand\"."
           } >> "$GITHUB_STEP_SUMMARY"
           exit 1
 

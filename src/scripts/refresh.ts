@@ -1,4 +1,5 @@
-// Holt Ergebnisse (OpenLigaDB) und xG (Understat) der laufenden Saison.
+// Holt Ergebnisse (OpenLigaDB), xG (Understat, ersatzweise football-data) und Schlussquoten
+// (football-data) der laufenden Saison.
 //
 //   npm run refresh
 //   npm run refresh -- --season=2026
@@ -21,9 +22,8 @@ function flag(name: string): string | undefined {
 
 const season = flag("season") ?? deriveSeasonFromDate(new Date());
 
-// Die Meldung ohne Stacktrace: sie landet im Bericht des Ergebnislaufs und nennt dort die
-// fehlenden Partien samt Vorlage fuer data/xg_nachtrag.json. Ein Stacktrace darunter
-// verdeckte genau das.
+// Die Meldung ohne Stacktrace: sie landet im Bericht des Ergebnislaufs und nennt dort, was
+// fehlt und was zu tun ist. Ein Stacktrace darunter verdeckte genau das.
 let summary: Awaited<ReturnType<typeof refreshSeasonData>>;
 try {
   summary = await refreshSeasonData(season);
@@ -45,18 +45,34 @@ if (summary.xgSource === "bestand") {
   );
 }
 
-// Kein Fehler, aber sichtbar: die Form dieser Teams rechnet bis zum naechsten vollstaendigen
-// Understat-Abruf mit Ersatzwerten.
+// Kein Fehler, aber sichtbar: die Form dieser Teams rechnet mit Ersatzwerten, bis Understat
+// die Partien fuehrt.
 if (summary.xgFilled.nachtrag > 0) {
   console.log(
-    `xG: ${summary.xgFilled.nachtrag} Partie(n) aus data/xg_nachtrag.json (von Hand); ` +
-      "der naechste vollstaendige Understat-Abruf ersetzt sie."
+    `xG: ${summary.xgFilled.nachtrag} Partie(n) aus data/xg_nachtrag.json (von Hand), bis Understat sie fuehrt.`
+  );
+}
+if (summary.xgFilled.footballData > 0) {
+  console.log(
+    `xG: ${summary.xgFilled.footballData} Partie(n) von football-data, bis Understat sie fuehrt.`
   );
 }
 if (summary.xgFilled.fotmob > 0) {
+  console.log(`xG: ${summary.xgFilled.fotmob} Partie(n) aus FotMob, bis Understat sie fuehrt.`);
+}
+
+// Gespielt, aber noch nicht uebernommen. Kein Fehler, deshalb kein roter Lauf: am Spielabend
+// ist das der Normalfall, solange Understat fehlt. Ab wann es draengt, prueft datenstand-check.
+if (summary.held.length > 0) {
   console.log(
-    `xG: ${summary.xgFilled.fotmob} Partie(n) aus FotMob; ` +
-      "der naechste vollstaendige Understat-Abruf ersetzt sie."
+    `\n${summary.held.length} gespielte Partie(n) warten noch auf xG und bleiben bis dahin draussen:\n` +
+      summary.held
+        .map((m) => `  ${m.homeTeam} - ${m.awayTeam} ${m.homeGoals}:${m.awayGoals}\n`)
+        .join("") +
+      (summary.footballDataError
+        ? `football-data: ${summary.footballDataError}. Der naechste Lauf versucht es wieder.\n`
+        : "football-data liefert xG in der Nacht zum Dienstag und am Donnerstagmittag nach, dann holt\n" +
+          "sie ein Lauf von selbst.\n")
   );
 }
 

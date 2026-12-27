@@ -51,7 +51,11 @@ function flag(name: string): string | undefined {
 
 const season = flag("season") ?? "2026";
 
-const res = await fetch(`https://api.openligadb.de/getmatchdata/bl1/${season}`);
+// Mit Zeitgrenze: der Abruf laeuft bei jedem Taktgeber-Tick vor der Faelligkeitspruefung, und
+// ohne sie wartete fetch bis zu fuenf Minuten.
+const res = await fetch(`https://api.openligadb.de/getmatchdata/bl1/${season}`, {
+  signal: AbortSignal.timeout(30_000),
+});
 if (!res.ok) throw new Error(`OpenLigaDB-Abruf fehlgeschlagen: ${res.status}`);
 const matches: OpenLigaMatch[] = await res.json();
 

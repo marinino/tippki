@@ -18,6 +18,7 @@
     "forward-eval": "tsx src/scripts/forwardEval.ts",
     "forward-log-check": "tsx src/scripts/forwardLogCheck.ts",
     "taktgeber-check": "tsx src/scripts/taktgeberCheck.ts",
+    "datenstand-check": "tsx src/scripts/datenstandCheck.ts",
     "kickoff-snapshot": "tsx src/scripts/kickoffSnapshot.ts",
     "messlauf": "tsx src/scripts/messlauf.ts",
     "kandidat": "tsx src/scripts/candidate.ts",

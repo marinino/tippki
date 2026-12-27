@@ -14,7 +14,7 @@
 //   - bestehende Understat-Eintraege bleiben unangetastet,
 //   - FotMob fuellt nur Spiele auf, die Understat (noch) nicht hat,
 //   - jeder FotMob-Eintrag traegt source: "fotmob",
-//   - sobald Understat wieder antwortet, ersetzt refreshXgResults die ganze Saison wie
+//   - sobald Understat die Partie fuehrt, ersetzt refreshXgResults sie durch dessen Wert, wie
 //     bisher, und die FotMob-Eintraege sind von selbst wieder weg.
 // Keine Umrechnung auf Understat-Skala: das Modell fittet auf Tore, xG wirkt nur ueber
 // den Formfaktor, und ein auf 70 Spielen geschaetzter Skalenfaktor waere ein weiterer
@@ -25,6 +25,9 @@
 // scheitert dann, und refreshResults faellt auf die Werte zurueck, die von Hand in
 // data/xg_nachtrag.json stehen (src/data/xgNachtrag.ts). Gefragt wird FotMob nur noch, wenn
 // danach wirklich etwas fehlt.
+//
+// Seit dem 27.12.2026 steht vor FotMob noch football-data (src/data/footballDataXg.ts): dieselben
+// Opta-Werte, ohne Sperre, nur ein bis zwei Tage spaeter.
 
 import { OUR_NAME_TO_UNDERSTAT } from "./understatTeamNames";
 
@@ -38,9 +41,10 @@ export interface XgMatch {
   homeXG: number;
   awayXG: number;
   // Fehlt bei Understat-Eintraegen (dem Normalfall); gesetzt nur fuer Lueckenfueller:
+  // "football-data" aus den Spalten HxG/AxG der Saisondatei (src/data/footballDataXg.ts),
   // "fotmob" aus dem Abruf unten, "nachtrag" von Hand aus data/xg_nachtrag.json
   // (src/data/xgNachtrag.ts).
-  source?: "fotmob" | "nachtrag";
+  source?: "football-data" | "fotmob" | "nachtrag";
 }
 
 const FOTMOB_BUNDESLIGA_ID = 54;
@@ -113,7 +117,7 @@ interface FotmobFixture {
 }
 
 async function fetchJson(url: string): Promise<any> {
-  const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+  const res = await fetch(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(30_000) });
   if (!res.ok) throw new Error(`FotMob-Abruf fehlgeschlagen: ${res.status} (${url})`);
   const body = await res.text();
   try {

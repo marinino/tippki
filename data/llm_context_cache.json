@@ -1,315 +1,739 @@
 {
   "version": 2,
   "season": "2026",
-  "matchday": 12,
-  "fetchedAt": "2026-12-04T16:24:59.585Z",
+  "matchday": 14,
+  "fetchedAt": "2026-12-18T16:24:06.847Z",
   "model": "claude-haiku-4-5",
   "contexts": {
-    "Bayern Munich|Paderborn": {
+    "Bayern Munich|Werder Bremen": {
       "context": {
         "homeTeam": "Bayern Munich",
-        "awayTeam": "Paderborn",
+        "awayTeam": "Werder Bremen",
         "foundAnything": true,
-        "summary": "Bayern Munich kämpft mit massiven Personalausfällen, während Paderborn ohne Ausfälle antreten kann.",
+        "summary": "Bayern Munich hat erhebliche Personalprobleme mit sechs Ausfällen und Olise, der weiterhin mit Schmerzen kämpft. Werder Bremen muss auf fünf Spieler verzichten, hat aber Justin Njinmah zurück.",
         "keyFactors": [
           {
             "team": "home",
             "category": "absence",
-            "subject": "Alphonso Davies",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Oberschenkelverletzung; Rückkehr voraussichtlich 8. Dezember oder Mitte Dezember",
-            "source": "https://de.nachrichten.yahoo.com/kimmich-sperre-lazarett-sorgen-bayern-133611190.html"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Konrad Laimer",
-            "role": "midfielder",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Sehnenluxation im rechten Sprunggelenk, operiert; ca. drei Monate raus",
-            "source": "https://frenchfootballweekly.com/2026/12/03/bayern-munich-announces-another-long-absence/"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Harry Kane",
+            "subject": "Kane",
             "role": "forward",
             "importance": "key",
             "direction": "weakens",
             "certainty": "confirmed",
-            "note": "Sprunggelenksverletzung",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
+            "note": "Syndesmoseriss",
+            "source": "https://www.kicker.de/bayern-gegen-bremen-2026-bundesliga-5226926/aufstellung"
           },
           {
             "team": "home",
             "category": "absence",
-            "subject": "Manuel Neuer",
-            "role": "goalkeeper",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Fußverletzung",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Jamal Musiala",
-            "role": "midfielder",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Muskelverletzung",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Joshua Kimmich",
+            "subject": "Kimmich",
             "role": "midfielder",
             "importance": "key",
             "direction": "weakens",
             "certainty": "confirmed",
             "note": "Rotsperre",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
+            "source": "https://fcbinside.de/2026/12/10/bayern-verletztenliste-kane-musiala-und-co-wer-fehlt-wer-kommt-zurueck-und-wann/"
           },
           {
             "team": "home",
             "category": "absence",
-            "subject": "Dayot Upamecano",
+            "subject": "Laimer",
+            "role": "midfielder",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Sehnenluxationsverletzung",
+            "source": "https://de.headtopics.com/news/fc-bayern-musiala-und-olise-erneut-ausgefallen-laimer-90853038"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Musiala",
+            "role": "forward",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Muskelfaserriss",
+            "source": "https://de.headtopics.com/news/fc-bayern-musiala-und-olise-erneut-ausgefallen-laimer-90853038"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Neuer",
+            "role": "goalkeeper",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Sehneneinriss",
+            "source": "https://fcbinside.de/2026/12/10/bayern-verletztenliste-kane-musiala-und-co-wer-fehlt-wer-kommt-zurueck-und-wann/"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Saibari",
+            "role": "midfielder",
+            "importance": "squad",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Syndesmoseriss am Sprunggelenk",
+            "source": "https://fcbinside.de/2026/12/10/bayern-verletztenliste-kane-musiala-und-co-wer-fehlt-wer-kommt-zurueck-und-wann/"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Olise",
+            "role": "forward",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "likely",
+            "note": "Schmerzen, sehr wahrscheinlich nicht einsatzfähig",
+            "source": "https://de.headtopics.com/news/fc-bayern-musiala-und-olise-erneut-ausgefallen-laimer-90853038"
+          },
+          {
+            "team": "home",
+            "category": "return",
+            "subject": "Gnabry",
+            "role": "forward",
+            "importance": "regular",
+            "direction": "strengthens",
+            "certainty": "confirmed",
+            "note": "Nach Verletzung zurückgekehrt gegen Hoffenheim",
+            "source": "https://fcbinside.de/2026/12/10/bayern-verletztenliste-kane-musiala-und-co-wer-fehlt-wer-kommt-zurueck-und-wann/"
+          },
+          {
+            "team": "home",
+            "category": "return",
+            "subject": "Davies",
+            "role": "defender",
+            "importance": "key",
+            "direction": "strengthens",
+            "certainty": "confirmed",
+            "note": "Nach Verletzung zurückgekehrt gegen Hoffenheim",
+            "source": "https://fcbinside.de/2026/12/10/bayern-verletztenliste-kane-musiala-und-co-wer-fehlt-wer-kommt-zurueck-und-wann/"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Deman",
+            "role": "forward",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Wird in diesem Jahr nicht mehr auflaufen",
+            "source": "https://www.deichstube.de/news/werder-bremen-naechster-ausfall-jahresende-olivier-deman-duo-kehrt-zurueck-bayer-leverkusen-personal-bundesliga-94634505.html"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Stage",
+            "role": "midfielder",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Nicht verfügbar",
+            "source": "https://www.werder.de/news/maenner/2026-2027/vb-leverkusen-121226"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Musah",
+            "role": "midfielder",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Nicht verfügbar",
+            "source": "https://www.werder.de/news/maenner/2026-2027/vb-leverkusen-121226"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Alvero",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Nicht verfügbar",
+            "source": "https://www.werder.de/news/maenner/2026-2027/vb-leverkusen-121226"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Ndiaye",
+            "role": "forward",
+            "importance": "squad",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Nicht verfügbar",
+            "source": "https://www.werder.de/news/maenner/2026-2027/vb-leverkusen-121226"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Weiser",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Nicht verfügbar",
+            "source": "https://www.deichstube.de/news/werder-bremen-naechster-ausfall-jahresende-olivier-deman-duo-kehrt-zurueck-bayer-leverkusen-personal-bundesliga-94634505.html"
+          },
+          {
+            "team": "away",
+            "category": "return",
+            "subject": "Njinmah",
+            "role": "midfielder",
+            "importance": "squad",
+            "direction": "strengthens",
+            "certainty": "confirmed",
+            "note": "Kehrt in Spieltagskader zurück",
+            "source": "https://www.werder.de/news/maenner/2026-2027/vb-leverkusen-121226"
+          }
+        ]
+      },
+      "sources": [
+        "https://www.kicker.de/bayern-gegen-bremen-2026-bundesliga-5226926/aufstellung",
+        "https://fcbinside.de/2026/12/10/bayern-verletztenliste-kane-musiala-und-co-wer-fehlt-wer-kommt-zurueck-und-wann/",
+        "https://de.headtopics.com/news/fc-bayern-musiala-und-olise-erneut-ausgefallen-laimer-90853038",
+        "https://www.deichstube.de/news/werder-bremen-naechster-ausfall-jahresende-olivier-deman-duo-kehrt-zurueck-bayer-leverkusen-personal-bundesliga-94634505.html",
+        "https://www.werder.de/news/maenner/2026-2027/vb-leverkusen-121226"
+      ],
+      "model": "claude-haiku-4-5",
+      "fetchedAt": "2026-12-18T16:24:06.847Z"
+    },
+    "Leverkusen|Ein Frankfurt": {
+      "context": {
+        "homeTeam": "Leverkusen",
+        "awayTeam": "Ein Frankfurt",
+        "foundAnything": true,
+        "summary": "Leverkusen hat zwei wichtige Ausfälle: Andrich mit Wadenverletzung und Terrier mit Oberschenkelverletzung. Eintracht Frankfurt verliert Kapitän und Innenverteidiger Robin Koch bis Jahresende.",
+        "keyFactors": [
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Andrich",
+            "role": "midfielder",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Muskelverletzung in der rechten Wade aus EL-Spiel in Zagreb, fällt wochenlang aus",
+            "source": "https://www.kicker.de/kalenderjahr-gelaufen-andrich-faellt-wochenlang-aus-1276275/artikel"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Terrier",
+            "role": "forward",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Muskelverletzung im linken hinteren Oberschenkel, fehlt bis Dezember",
+            "source": "https://www.90min.de/befurchtung-eingetroffen-verletzungsschock-fur-bayer"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Koch",
+            "role": "defender",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Kapitän, Innenverteidiger mit Flüssigkeitsansammlung nach Weichteilverletzung, Operation bis Jahresende",
+            "source": "https://de.nachrichten.yahoo.com/sport/op-best%C3%A4tigt-verletzungsschock-f%C3%BCr-eintracht-121059885.html"
+          }
+        ]
+      },
+      "sources": [
+        "https://www.kicker.de/kalenderjahr-gelaufen-andrich-faellt-wochenlang-aus-1276275/artikel",
+        "https://www.90min.de/befurchtung-eingetroffen-verletzungsschock-fur-bayer",
+        "https://de.nachrichten.yahoo.com/sport/op-best%C3%A4tigt-verletzungsschock-f%C3%BCr-eintracht-121059885.html"
+      ],
+      "model": "claude-haiku-4-5",
+      "fetchedAt": "2026-12-18T16:24:06.847Z"
+    },
+    "Augsburg|Paderborn": {
+      "context": {
+        "homeTeam": "Augsburg",
+        "awayTeam": "Paderborn",
+        "foundAnything": true,
+        "summary": "Paderborn hat zwei Ausfälle durch Verletzungen. Augsburg hat keine gemeldeten Ausfälle für diesen Spieltag.",
+        "keyFactors": [
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Curda",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Verletzt, fällt aus",
+            "source": "https://theplayoffs.news/en/fc-augsburg-vs-paderborn-prediction-bundesliga"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Gayret",
+            "role": "midfielder",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Verletzt, fällt aus",
+            "source": "https://theplayoffs.news/en/fc-augsburg-vs-paderborn-prediction-bundesliga"
+          }
+        ]
+      },
+      "sources": [
+        "https://theplayoffs.news/en/fc-augsburg-vs-paderborn-prediction-bundesliga"
+      ],
+      "model": "claude-haiku-4-5",
+      "fetchedAt": "2026-12-18T16:24:06.847Z"
+    },
+    "Mainz|FC Koln": {
+      "context": {
+        "homeTeam": "Mainz",
+        "awayTeam": "FC Koln",
+        "foundAnything": true,
+        "summary": "Mainz fehlt Kaishu Sano zum letzten Bundesliga-Spiel 2026. Bei Köln keine aktuellen Ausfallmeldungen.",
+        "keyFactors": [
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Kaishu Sano",
+            "role": "midfielder",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Verpasst das Heimspiel am Samstag, 19. Dezember",
+            "source": "https://tufutbolero.com/de/nachrichten/bayern-kennt-die-termine-fur-die-spieltage-19-bis-22-a5ba64"
+          }
+        ]
+      },
+      "sources": [
+        "https://tufutbolero.com/de/nachrichten/bayern-kennt-die-termine-fur-die-spieltage-19-bis-22-a5ba64"
+      ],
+      "model": "claude-haiku-4-5",
+      "fetchedAt": "2026-12-18T16:24:06.847Z"
+    },
+    "Elversberg|Hamburg": {
+      "context": {
+        "homeTeam": "Elversberg",
+        "awayTeam": "Hamburg",
+        "foundAnything": true,
+        "summary": "Hamburg muss auf mehrere Spieler verzichten: Muheim und Omari sind verletzt, Remberg ebenfalls. Nadir und Poulsen sind fraglich. Elversberg hat keine gemeldeten Ausfälle.",
+        "keyFactors": [
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Muheim",
+            "role": "defender",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Wadenverletzung",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Omari",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Knöchelverletzung",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Remberg",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Knieverletzung",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          }
+        ]
+      },
+      "sources": [
+        "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+      ],
+      "model": "claude-haiku-4-5",
+      "fetchedAt": "2026-12-18T16:24:06.847Z"
+    },
+    "RB Leipzig|Dortmund": {
+      "context": {
+        "homeTeam": "RB Leipzig",
+        "awayTeam": "Dortmund",
+        "foundAnything": true,
+        "summary": "Beide Teams haben erhebliche Personalausfälle. Leipzig fehlen Seiwald bis Januar, Guiu und Ouédraogo. Dortmund muss auf Can, Inácio, Kobel und Nmecha verzichten, letzterer gesperrt. Lerma ist fraglich.",
+        "keyFactors": [
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Nicolas Seiwald",
+            "role": "midfielder",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Wadenverletzung, Ausfall bis Januar",
+            "source": "https://magazin.comunio.de/verletzten-update-mainz-05-kaishu-sano-bvb-marcel-sabitzer/"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Guiu",
+            "role": "forward",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Oberschenkelverletzung",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Ouédraogo",
+            "role": "midfielder",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Schulterverletzung",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Emre Can",
+            "role": "midfielder",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Knieverletzung",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Inácio",
+            "role": "defender",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Knieverletzung",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Gregor Kobel",
+            "role": "goalkeeper",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Knieverletzung",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Felix Nmecha",
+            "role": "midfielder",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Gelbsperre, fehlt im Topspiel bei RB Leipzig",
+            "source": "https://magazin.comunio.de/verletzten-update-mainz-05-kaishu-sano-bvb-marcel-sabitzer/"
+          }
+        ]
+      },
+      "sources": [
+        "https://magazin.comunio.de/verletzten-update-mainz-05-kaishu-sano-bvb-marcel-sabitzer/",
+        "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+      ],
+      "model": "claude-haiku-4-5",
+      "fetchedAt": "2026-12-18T16:24:06.847Z"
+    },
+    "Freiburg|Stuttgart": {
+      "context": {
+        "homeTeam": "Freiburg",
+        "awayTeam": "Stuttgart",
+        "foundAnything": true,
+        "summary": "Freiburg fehlt Yilmaz durch Rotsperre und hat Scherhant bis Jahresende aus. Stuttgart ist mit Jeltsch, Chabot und Spalt dezimiert.",
+        "keyFactors": [
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "B. Yilmaz",
+            "role": "midfielder",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Rotsperre für nächsten Spieltag",
+            "source": "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Derry Scherhant",
+            "role": "forward",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "likely",
+            "note": "Fällt wohl bis Jahresende aus",
+            "source": "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Florent Muslija",
+            "role": "midfielder",
+            "importance": "squad",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Kreuzbandriss",
+            "source": "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Finn Jeltsch",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Auf Ausfallliste",
+            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "J. Chabot",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Auf Ausfallliste",
+            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Y. Spalt",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "reported",
+            "note": "Auf Ausfallliste",
+            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
+          }
+        ]
+      },
+      "sources": [
+        "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/",
+        "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
+      ],
+      "model": "claude-haiku-4-5",
+      "fetchedAt": "2026-12-18T16:24:06.847Z"
+    },
+    "Union Berlin|Hoffenheim": {
+      "context": {
+        "homeTeam": "Union Berlin",
+        "awayTeam": "Hoffenheim",
+        "foundAnything": true,
+        "summary": "Union Berlin fehlt Köhn durch Sperre und Markgraf durch Knieverletzung. Hoffenheim hat umfangreiche Ausfälle: Burger und Kabak gesperrt, mehrere Verletzte.",
+        "keyFactors": [
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Köhn",
+            "role": "goalkeeper",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Gelb-Rotsperre",
+            "source": "https://bundesliga.com/de/bundesliga/spieltag/2026-2027/14/1-fc-union-berlin-vs-tsg-hoffenheim/liveticker"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Markgraf",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Knieverletzung",
+            "source": "https://bundesliga.com/de/bundesliga/spieltag/2026-2027/14/1-fc-union-berlin-vs-tsg-hoffenheim/liveticker"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Felix Uduokhai",
             "role": "defender",
             "importance": "key",
             "direction": "weakens",
             "certainty": "likely",
-            "note": "Knieverletzung, fraglich",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
+            "note": "Nach Oberschenkelverletzung seit Ende Oktober out; Rückkehr nach Winterpause wahrscheinlicher als Einsatz gegen Hoffenheim",
+            "source": "https://bundesliga.com/de/bundesliga/spieltag/2026-2027/14/1-fc-union-berlin-vs-tsg-hoffenheim/liveticker"
           },
           {
-            "team": "home",
+            "team": "away",
             "category": "absence",
-            "subject": "Serge Gnabry",
-            "role": "forward",
+            "subject": "Burger",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Gesperrt",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Kabak",
+            "role": "defender",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Gesperrt",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Bernardo",
+            "role": "midfielder",
             "importance": "regular",
             "direction": "weakens",
             "certainty": "confirmed",
             "note": "Muskelverletzung",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Michael Olise",
-            "role": "midfielder",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "likely",
-            "note": "Fußprellung, fraglich",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Ismael Saibari",
-            "role": "midfielder",
-            "importance": "squad",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Sprunggelenksverletzung",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Jonas Urbig",
-            "role": "goalkeeper",
-            "importance": "squad",
-            "direction": "weakens",
-            "certainty": "likely",
-            "note": "Fraglich",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
           },
           {
             "team": "away",
             "category": "absence",
-            "subject": "keine Ausfälle",
-            "role": "team",
-            "importance": "key",
-            "direction": "strengthens",
-            "certainty": "confirmed",
-            "note": "SC Paderborn kann aus dem Vollen schöpfen",
-            "source": "https://www.sportschau.de/regional/wdr/wdr-der-sc-paderborn-glaubt-an-die-eigene-staerke-100.html"
-          }
-        ]
-      },
-      "sources": [
-        "https://de.nachrichten.yahoo.com/kimmich-sperre-lazarett-sorgen-bayern-133611190.html",
-        "https://frenchfootballweekly.com/2026/12/03/bayern-munich-announces-another-long-absence/",
-        "https://www.buli-tipphilfe.de/1-bundesliga-verletzte",
-        "https://www.sportschau.de/regional/wdr/wdr-der-sc-paderborn-glaubt-an-die-eigene-staerke-100.html"
-      ],
-      "model": "claude-haiku-4-5",
-      "fetchedAt": "2026-12-04T16:24:59.585Z"
-    },
-    "RB Leipzig|Mainz": {
-      "context": {
-        "homeTeam": "RB Leipzig",
-        "awayTeam": "Mainz",
-        "foundAnything": true,
-        "summary": "RB Leipzig muss auf vier Spieler verzichten, Mainz ebenfalls auf drei Akteure und hat zusätzlich einen wichtigen Innenverteidiger durch schwere Muskelverletzung verloren.",
-        "keyFactors": [
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Assan Ouedraogo",
+            "subject": "De Cat",
             "role": "defender",
             "importance": "regular",
             "direction": "weakens",
             "certainty": "confirmed",
-            "note": "Schulterverletzung",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Castello Lukeba",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "likely",
-            "note": "Knieprellung, fraglich; Rückkehr erhofft zum DFB-Pokal-Achtelfinale",
-            "source": "https://rbleipzig.com/en/news/rb-leipzig-squad-update-2026-27-season-team-news-injuries-suspensions"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Marc Guiu",
-            "role": "forward",
-            "importance": "squad",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Oberschenkelverletzung; beginnt Trainingsarbeit auf dem Platz",
-            "source": "https://rbleipzig.com/en/news/rb-leipzig-squad-update-2026-27-season-team-news-injuries-suspensions"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Leopold Zingerle",
-            "role": "goalkeeper",
-            "importance": "squad",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Off the roster",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
+            "note": "Knieverletzung",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
           },
           {
             "team": "away",
             "category": "absence",
-            "subject": "Dominik Kohr",
-            "role": "midfielder",
+            "subject": "Gendrey",
+            "role": "defender",
             "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Bruch",
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
+          },
+          {
+            "team": "away",
+            "category": "absence",
+            "subject": "Hajdari",
+            "role": "midfielder",
+            "importance": "squad",
             "direction": "weakens",
             "certainty": "confirmed",
             "note": "Fußverletzung",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Paulo Mwene",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Sprunggelenksverletzung",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Silas",
-            "role": "forward",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Schienbeinbruch",
-            "source": "https://www.buli-tipphilfe.de/1-bundesliga-verletzte"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Kacper Potulski",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Schwere Muskelverletzung im rechten Oberschenkel; für längere Zeit raus; stand in allen elf Ligaspielen",
-            "source": "https://www.sport1.de/news/fussball/bundesliga/2026/12/schwere-oberschenkelverletzung-mainz-laenger-ohne-potulski"
+            "source": "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
           }
         ]
       },
       "sources": [
-        "https://www.buli-tipphilfe.de/1-bundesliga-verletzte",
-        "https://rbleipzig.com/en/news/rb-leipzig-squad-update-2026-27-season-team-news-injuries-suspensions",
-        "https://www.sport1.de/news/fussball/bundesliga/2026/12/schwere-oberschenkelverletzung-mainz-laenger-ohne-potulski"
+        "https://bundesliga.com/de/bundesliga/spieltag/2026-2027/14/1-fc-union-berlin-vs-tsg-hoffenheim/liveticker",
+        "https://www.bundesliga.com/en/bundesliga/news/team-news-line-ups-2026-27-bayern-dortmund-fantasy-20707"
       ],
       "model": "claude-haiku-4-5",
-      "fetchedAt": "2026-12-04T16:24:59.585Z"
+      "fetchedAt": "2026-12-18T16:24:06.847Z"
     },
-    "Leverkusen|M'gladbach": {
+    "Schalke 04|M'gladbach": {
       "context": {
-        "homeTeam": "Leverkusen",
+        "homeTeam": "Schalke 04",
         "awayTeam": "M'gladbach",
         "foundAnything": true,
-        "summary": "Leverkusen vermisst einen wichtigen Mittelfeldakteur und zwei weitere Spieler, Mönchengladbach kämpft mit drei Ausfällen.",
+        "summary": "Schalke fehlen mehrere Spieler durch Verletzungen; Rückkehrer Schallenberg und Vozar trainieren wieder mit. Gladbach verliert Leopold durch Kreuzbandriss, könnte aber Leszczynski zurückbekommen.",
         "keyFactors": [
           {
             "team": "home",
             "category": "absence",
-            "subject": "Robert Andrich",
-            "role": "midfielder",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Muskelverletzung in der rechten Wade aus Europa League; fehlt bis Anfang des kommenden Jahres",
-            "source": "https://wp.sport1.de/news/fussball/bundesliga/2026/11/wadenverletzung-bayer-im-jahresendspurt-ohne-andrich"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Lucas Vázquez",
+            "subject": "Timo Becker",
             "role": "defender",
             "importance": "regular",
             "direction": "weakens",
             "certainty": "confirmed",
-            "note": "Verletzung",
-            "source": "https://www.sport1.de/news/fussball/bundesliga/2026/11/wadenverletzung-bayer-im-jahresendspurt-ohne-andrich"
+            "note": "Fußverletzung benötigt Belastungspause",
+            "source": "https://schalke04.de/personal/personal-update-15-12-2026/"
           },
           {
             "team": "home",
             "category": "absence",
-            "subject": "Kennet Eichhorn",
-            "role": "midfielder",
+            "subject": "Dina Ebimbe",
+            "role": "defender",
+            "importance": "key",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Oberschenkelverletzung",
+            "source": "https://schalke04.de/personal/personal-update-15-12-2026/"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "E. Hojlund",
+            "role": "forward",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Achillessehnenverletzung",
+            "source": "https://schalke04.de/personal/personal-update-15-12-2026/"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Wöber",
+            "role": "defender",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Aufbautraining",
+            "source": "https://schalke04.de/personal/personal-update-15-12-2026/"
+          },
+          {
+            "team": "home",
+            "category": "absence",
+            "subject": "Lasme",
+            "role": "forward",
             "importance": "squad",
             "direction": "weakens",
             "certainty": "confirmed",
-            "note": "Erkrankung",
-            "source": "https://www.sport1.de/news/fussball/bundesliga/2026/11/wadenverletzung-bayer-im-jahresendspurt-ohne-andrich"
+            "note": "Aufbautraining",
+            "source": "https://schalke04.de/personal/personal-update-15-12-2026/"
           },
           {
             "team": "home",
-            "category": "absence",
-            "subject": "Martin Terrier",
-            "role": "forward",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "likely",
-            "note": "Muskelverletzung im hinteren Oberschenkel; Rückkehr frühestens im Dezember",
-            "source": "https://www.fussballdaten.de/news/verletzungsschock-sorgt-bayer-leverkusen-ueberraschende-wende/"
+            "category": "return",
+            "subject": "Ron Schallenberg",
+            "role": "midfielder",
+            "importance": "regular",
+            "direction": "strengthens",
+            "certainty": "confirmed",
+            "note": "Kehrt am Dienstag 15.12. auf Trainingsplatz zurück",
+            "source": "https://schalke04.de/personal/personal-update-15-12-2026/"
+          },
+          {
+            "team": "home",
+            "category": "return",
+            "subject": "Luca Vozar",
+            "role": "midfielder",
+            "importance": "regular",
+            "direction": "strengthens",
+            "certainty": "confirmed",
+            "note": "Kehrt am Dienstag 15.12. auf Trainingsplatz zurück",
+            "source": "https://schalke04.de/personal/personal-update-15-12-2026/"
           },
           {
             "team": "away",
@@ -318,9 +742,9 @@
             "role": "defender",
             "importance": "key",
             "direction": "weakens",
-            "certainty": "reported",
-            "note": "Droht ein monatelanger Ausfall",
-            "source": "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/"
+            "certainty": "confirmed",
+            "note": "Kreuzbandriss",
+            "source": "https://bmg-news.de/gladbach-personallage-ausfaelle-schalke-04/"
           },
           {
             "team": "away",
@@ -330,657 +754,49 @@
             "importance": "regular",
             "direction": "weakens",
             "certainty": "confirmed",
-            "note": "Schlüsselbeinbruch; vier Wochen Ausfall",
-            "source": "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/"
+            "note": "Aufbautraining nach Schulterverletzung",
+            "source": "https://bmg-news.de/gladbach-personallage-ausfaelle-schalke-04/"
           },
           {
             "team": "away",
             "category": "absence",
             "subject": "Daiki Hashioka",
             "role": "midfielder",
+            "importance": "regular",
+            "direction": "weakens",
+            "certainty": "confirmed",
+            "note": "Aufbautraining nach Muskelverletzung",
+            "source": "https://bmg-news.de/gladbach-personallage-ausfaelle-schalke-04/"
+          },
+          {
+            "team": "away",
+            "category": "return",
+            "subject": "Jan Leszczynski",
+            "role": "midfielder",
             "importance": "squad",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Absolviert Aufbautraining",
-            "source": "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/"
-          }
-        ]
-      },
-      "sources": [
-        "https://www.flashscore.de/news/fu-ball-bundesliga-bundesliga-34-spieltag-aufstellungen-verletzungen-und-sperren-in-der-ubersicht/ngjPe6Gj/",
-        "https://www.buli-tipphilfe.de/1-bundesliga-verletzte",
-        "https://en.wikipedia.org/wiki/Verena_Wieder",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_2._Bundesliga",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_Bundesliga",
-        "https://en.wikipedia.org/wiki/2026%E2%80%9327_Frauen-Bundesliga",
-        "https://en.wikipedia.org/wiki/2026%E2%80%9327_Bundesliga",
-        "https://en.wikipedia.org/wiki/2026%E2%80%9327_2._Bundesliga",
-        "https://www.fussballheute.de/deutschland/bundesliga/verletzungen-und-sperren",
-        "https://fcbinside.de/verletzte-fc-bayern/",
-        "https://web.de/magazine/sport/fussball/bundesliga/fc-bayern/urbig-diagnose-bayern-stars-aktuell-verletzt-42971438",
-        "https://fcbinside.de/2026/12/04/trotz-zahlreicher-rueckkehrer-bayern-droht-der-naechste-verletzungs-kollaps/",
-        "https://en.wikipedia.org/wiki/Tarek_Buchmann",
-        "https://de.nachrichten.yahoo.com/kimmich-sperre-lazarett-sorgen-bayern-133611190.html",
-        "https://www.livescore.com/en/news/football/bundesliga/bayern-munichs-injury-crisis-is-becoming-unsurvivable-and-its-only-december-bayern-strikes/",
-        "https://de.headtopics.com/news/fc-bayern-verletztenliste-nine-key-players-ruled-out-amid-90340170",
-        "https://frenchfootballweekly.com/2026/12/03/bayern-munich-announces-another-long-absence/",
-        "https://de.headtopics.com/news/bayern-munchen-verletzungen-vor-lille-und-90186810",
-        "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/",
-        "https://en.wikipedia.org/wiki/Janis_Blaswich",
-        "https://en.wikipedia.org/wiki/Xaver_Schlager",
-        "https://en.wikipedia.org/wiki/Frederik_J%C3%A4kel",
-        "https://en.wikipedia.org/wiki/Faik_Sakar",
-        "https://rbleipzig.com/en/news/rb-leipzig-squad-update-2026-27-season-team-news-injuries-suspensions",
-        "https://www.besoccer.com/team/injuries-suspensions/rb-leipzig",
-        "https://rbleipzig.com/en/news/rb-leipzig-squad-update-2025-26-season-team-news-injuries-suspensions",
-        "https://www.ligainsider.de/borussia-dortmund/14/",
-        "https://en.wikipedia.org/wiki/2026_Franz_Beckenbauer_Supercup",
-        "https://tippanalyse.de/bundesliga/borussia-dortmund/aufstellung/",
-        "https://en.wikipedia.org/wiki/Borussia_Dortmund_(women)",
-        "https://www.fotmob.com/matches/augsburg-vs-borussia-dortmund/2qk9kr",
-        "https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-12-spieltag-ausfalle-verletzungen-sperren-40258",
-        "https://www.wz.de/nrw/bvb-coach-kovac-gibt-verletzungsupdate-zu-karetsas_aid-159296419",
-        "https://wp.sport1.de/news/fussball/bundesliga/2026/11/wadenverletzung-bayer-im-jahresendspurt-ohne-andrich",
-        "https://www.sport1.de/news/fussball/bundesliga/2026/11/wadenverletzung-bayer-im-jahresendspurt-ohne-andrich",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_Bayer_04_Leverkusen_season",
-        "https://en.wikipedia.org/wiki/Lars_Bender",
-        "https://en.wikipedia.org/wiki/Bayer_04_Leverkusen_in_European_football",
-        "https://www.fussballdaten.de/news/verletzungsschock-sorgt-bayer-leverkusen-ueberraschende-wende/",
-        "https://www.vfb.de/",
-        "https://www.vfb.de/de/vfb/aktuell/neues/profis/2627/personalupdate-zu-jeff-chabot-und-finn-jeltsch/",
-        "https://en.wikipedia.org/wiki/VfB_Stuttgart_(women)",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_VfB_Stuttgart_season",
-        "https://www.wochenblatt-reporter.de/c-sport/vfb-stuttgart-vor-dem-wochenende-mit-personalfragen_a960679",
-        "https://www.90min.de/schock-in-stuttgart-fussballjahr-2026-fur-vfb-star-gelaufen",
-        "https://www.sportschau.de/regional/swr/swr-rueckschlag-fuer-den-vfb-stuttgart-abwehrchef-chabot-faellt-bis-jahresende-aus-100.html",
-        "https://www.t-online.de/sport/fussball/dfb-pokal/id_101504050/vfb-stuttgart-dfb-profi-angelo-stiller-faellt-vorerst-aus.html",
-        "https://de.soccerway.com/spieler/groiss-alexander/xnnMdH3Q/verletzungshistorie",
-        "https://www.wochenblatt-reporter.de/heidelberg/c-sport/sechs-ausfaelle-bei-hoffenheim-ilzer-will-trotzdem-in-freiburg-punkten_a962272",
-        "https://www.bundesliga.com/en/bundesliga/matchday",
-        "https://www.fussballnationalmannschaft.net/fussball-heute-bundesliga-freiburg-hoffenheim-uebertragung-123346679.html",
-        "https://www.wochenblatt-reporter.de/c-sport/sc-freiburg-hoffenheim-reist-mit-defensivproblemen-an_a962713",
-        "https://creativezone.whoscored.com/matches/1995499/preview/germany-bundesliga-2026-2027-freiburg-hoffenheim",
-        "https://www.weltfussball.de/wettbewerb/co12/deutschland-bundesliga/",
-        "https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-1bl100~team_id-3822.html",
-        "https://www.adac.de/news/bahn-baustellen-bis-2030/",
-        "https://www.inside-digital.de/stoerungen/deutsche-bahn-ausfaelle-und-stoerungen-wegen-baustellen-im-ueberblick",
-        "https://www.fussballtransfers.com/verein/1-fc-union-berlin/spielplan",
-        "https://www.footballtransfers.com/en/teams/de/union-berlin/fixtures-results",
-        "https://wettfreunde.net/bundesliga-tipps/union-berlin-hsv-tipp-ki-prognose-quoten-06-12-2026",
-        "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4",
-        "https://dailysports.net/predictions/union-berlin-vs-hamburg-prediction-and-preview-for-the-bundesliga-matchday-12-fixture-05122026/",
-        "https://www.fotmob.com/matches/union-berlin-vs-augsburg/29lgzs",
-        "https://www.fotmob.com/fa/matches/union-berlin-vs-augsburg/29lgzs",
-        "https://stores.eintracht.de/tickets/",
-        "https://www.flashscore.de/news/fu-ball-bundesliga-live-spieltag-12-mit-bayern-dortmund/jcN78443/",
-        "https://radiofrankfurt.de/eintracht-gegen-bremen-wer-am-samstag-voraussichtlich-auf-dem-platz-steht/",
-        "https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-8-spieltag-ausfalle-verletzungen-sperren-39769",
-        "https://www.kicker.de/bundesliga/heimtabelle-auswaertstabelle",
-        "https://www.mainz.de/en/pressemeldungen/Mainz/2026/dezember/vollsperrung-am-mittelweg-im-stadtteil-mainz-finthen",
-        "https://www.sport1.de/news/fussball/bundesliga/2026/12/schwere-oberschenkelverletzung-mainz-laenger-ohne-potulski",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_2._Frauen-Bundesliga",
-        "https://www.rhein-zeitung.de/rheinland-pfalz/muskelverletzung-mainzer-potulski-faellt-laenger-aus_arid-4174508.html",
-        "https://ms-aktuell.de/welt/potulski-verletzung-mainz-01-12-2026/",
-        "https://ar.soccerway.com/jugador/posch-stefan/nsVWqZE2",
-        "https://www.sportschau.de/regional/wdr/wdr-der-sc-paderborn-glaubt-an-die-eigene-staerke-100.html",
-        "https://fcbinside.de/2026/12/04/verletzungsmisere-kompany-bleibt-entspannt-macht-spass-die-jungs-zu-entwickeln/",
-        "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/12/fc-bayern-muenchen-vs-sc-paderborn-07/liveticker",
-        "https://www.nw.de/sport/fussball/sc_paderborn_07/24464319_Nationalmannschaft-bis-Abstiegskampf-in-der-3.-Liga-So-laeuft-es-bei-den-SCP-Abgaengen.html",
-        "https://de.headtopics.com/news/companys-warnung-an-paderborn-keine-unterschatzung-trotz-90441766",
-        "https://de.soccerway.com/spieler/bauerle-anton/McXBgpo2/verletzungshistorie",
-        "https://de.soccerway.com/spieler/muller-ruben/W4vkYblT/verletzungshistorie",
-        "https://www.ligainsider.de/sc-freiburg/18/",
-        "https://en.wikipedia.org/wiki/Max_Rosenfelder",
-        "https://www.sport1.de/news/fussball/bundesliga/2026/10/fc-bayern-auch-pavlovic-faellt-wohl-in-freiburg-aus",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_SC_Freiburg_season",
-        "https://www.besoccer.com/team/injuries-suspensions/sc-freiburg",
-        "https://www.sportsdunia.com/football-teams/sc-freiburg-injuries",
-        "https://de.soccerway.com/spieler/osterhage-patrick/fcTC5oNR/verletzungshistorie",
-        "https://sports.yahoo.com/soccer/articles/bundesliga-strugglers-union-berlin-sack-220409997.html",
-        "https://www.ctvnews.ca/sports/article/union-berlin-fires-mauro-lustrinelli-as-coach-after-poor-start-to-bundesliga/",
-        "https://en.wikipedia.org/wiki/Mauro_Lustrinelli",
-        "https://www.washingtonpost.com/sports/soccer/2026/11/28/union-berlin-coach-fired-lustrinelli/b002ab50-eb81-11f1-8db0-6f1e3c389e7c_story.html",
-        "https://www.t-online.de/sport/fussball/bundesliga/id_101551274/bundesliga-union-berlin-entlaesst-lustrinelli-heldt-geht-nach-saison.html",
-        "https://www.bundesliga.com/en/bundesliga/news/union-berlin-dismiss-head-coach-mauro-lustrinelli-40198",
-        "https://en.wikipedia.org/wiki/2023%E2%80%9324_1._FC_Union_Berlin_season",
-        "https://en.wikipedia.org/wiki/2024%E2%80%9325_1._FC_Union_Berlin_season"
-      ],
-      "model": "claude-haiku-4-5",
-      "fetchedAt": "2026-12-04T16:24:59.585Z"
-    },
-    "Freiburg|Hoffenheim": {
-      "context": {
-        "homeTeam": "Freiburg",
-        "awayTeam": "Hoffenheim",
-        "foundAnything": true,
-        "summary": "Hoffenheim reist mit massiven Defensivproblemen nach Freiburg. Sechs Abwehrspieler fehlen den Gästen, darunter zwei gesperrte Spieler und mehrere Verletzte. Freiburg muss auf Mittelfeldspieler Florent Muslija verzichten.",
-        "keyFactors": [
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Ozan Kabak",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Rot-Sperre",
-            "source": "https://www.wochenblatt-reporter.de/c-sport/sc-freiburg-hoffenheim-reist-mit-defensivproblemen-an_a962713"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Mats Rots",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Rot-Sperre",
-            "source": "https://www.wochenblatt-reporter.de/c-sport/sc-freiburg-hoffenheim-reist-mit-defensivproblemen-an_a962713"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Valentin Gendrey",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Gebrochenes Sprunggelenk, bis Jahreswechsel nicht einsatzbereit",
-            "source": "https://creativezone.whoscored.com/matches/1995499/preview/germany-bundesliga-2026-2027-freiburg-hoffenheim"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Albian Hajdiri",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Meniskusverletzung, bis Jahreswechsel nicht einsatzbereit",
-            "source": "https://creativezone.whoscored.com/matches/1995499/preview/germany-bundesliga-2026-2027-freiburg-hoffenheim"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Robin Hranac",
-            "role": "defender",
-            "importance": "regular",
-            "direction": "weakens",
+            "direction": "strengthens",
             "certainty": "likely",
-            "note": "Knieleiden, Rückkehr fraglich",
-            "source": "https://creativezone.whoscored.com/matches/1995499/preview/germany-bundesliga-2026-2027-freiburg-hoffenheim"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Wouter Burger",
-            "role": "midfielder",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Verletzung",
-            "source": "https://www.wochenblatt-reporter.de/c-sport/sc-freiburg-hoffenheim-reist-mit-defensivproblemen-an_a962713"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Florent Muslija",
-            "role": "midfielder",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Kreuzbandriss, seit 7 Monaten und 3 Wochen ausfallend",
-            "source": "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/"
+            "note": "Könnte nach über zwei Monaten Verletzungspause in Spieltagskader zurückkehren",
+            "source": "https://bmg-news.de/gladbach-jan-leszczynski-kaderrueckkehr-sander-schalke/"
           }
         ]
       },
       "sources": [
-        "https://www.wochenblatt-reporter.de/c-sport/sc-freiburg-hoffenheim-reist-mit-defensivproblemen-an_a962713",
-        "https://creativezone.whoscored.com/matches/1995499/preview/germany-bundesliga-2026-2027-freiburg-hoffenheim",
-        "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/"
+        "https://schalke04.de/personal/personal-update-15-12-2026/",
+        "https://bmg-news.de/gladbach-personallage-ausfaelle-schalke-04/",
+        "https://bmg-news.de/gladbach-jan-leszczynski-kaderrueckkehr-sander-schalke/"
       ],
       "model": "claude-haiku-4-5",
-      "fetchedAt": "2026-12-04T16:24:59.585Z"
-    },
-    "Augsburg|FC Koln": {
-      "context": {
-        "homeTeam": "Augsburg",
-        "awayTeam": "FC Koln",
-        "foundAnything": true,
-        "summary": "Augsburg kämpft mit mehreren Ausfällen und angeschlagenen Spielern. Köln hat noch mehr Personalprobleme mit sechs verletzten oder gesperrten Spielern und weiteren angeschlagenen Akteuren.",
-        "keyFactors": [
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Banks",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Knieverletzung",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Mounie",
-            "role": "forward",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Aufbautraining",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "home",
-            "category": "congestion",
-            "subject": "Matsima",
-            "role": "defender",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "reported",
-            "note": "Muskelfaserriss, angeschlagen",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "home",
-            "category": "congestion",
-            "subject": "Gouweleeuw",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "reported",
-            "note": "Muskuläre Probleme, angeschlagen",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "home",
-            "category": "congestion",
-            "subject": "Massengo",
-            "role": "midfielder",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "reported",
-            "note": "Muskuläre Probleme, angeschlagen",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Hübers",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Knieverletzung",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "van den Berg",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Muskelverletzung",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Skhiri",
-            "role": "midfielder",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Syndesmoseriss",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Dallinga",
-            "role": "forward",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Kreuzbandriss",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Rondic",
-            "role": "midfielder",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Muskelverletzung",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Castro-Montes",
-            "role": "defender",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Wadenverletzung",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "away",
-            "category": "congestion",
-            "subject": "Krauß",
-            "role": "midfielder",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "reported",
-            "note": "Muskuläre Probleme im Oberschenkel, angeschlagen",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          },
-          {
-            "team": "away",
-            "category": "congestion",
-            "subject": "Schwäbe",
-            "role": "goalkeeper",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "reported",
-            "note": "Rückenprobleme, angeschlagen",
-            "source": "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4"
-          }
-        ]
-      },
-      "sources": [
-        "https://www.flashscore.de/news/fu-ball-bundesliga-bundesliga-34-spieltag-aufstellungen-verletzungen-und-sperren-in-der-ubersicht/ngjPe6Gj/",
-        "https://www.buli-tipphilfe.de/1-bundesliga-verletzte",
-        "https://en.wikipedia.org/wiki/Verena_Wieder",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_2._Bundesliga",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_Bundesliga",
-        "https://en.wikipedia.org/wiki/2026%E2%80%9327_Frauen-Bundesliga",
-        "https://en.wikipedia.org/wiki/2026%E2%80%9327_Bundesliga",
-        "https://en.wikipedia.org/wiki/2026%E2%80%9327_2._Bundesliga",
-        "https://www.fussballheute.de/deutschland/bundesliga/verletzungen-und-sperren",
-        "https://fcbinside.de/verletzte-fc-bayern/",
-        "https://web.de/magazine/sport/fussball/bundesliga/fc-bayern/urbig-diagnose-bayern-stars-aktuell-verletzt-42971438",
-        "https://fcbinside.de/2026/12/04/trotz-zahlreicher-rueckkehrer-bayern-droht-der-naechste-verletzungs-kollaps/",
-        "https://en.wikipedia.org/wiki/Tarek_Buchmann",
-        "https://de.nachrichten.yahoo.com/kimmich-sperre-lazarett-sorgen-bayern-133611190.html",
-        "https://www.livescore.com/en/news/football/bundesliga/bayern-munichs-injury-crisis-is-becoming-unsurvivable-and-its-only-december-bayern-strikes/",
-        "https://de.headtopics.com/news/fc-bayern-verletztenliste-nine-key-players-ruled-out-amid-90340170",
-        "https://frenchfootballweekly.com/2026/12/03/bayern-munich-announces-another-long-absence/",
-        "https://de.headtopics.com/news/bayern-munchen-verletzungen-vor-lille-und-90186810",
-        "https://www.ligainsider.de/bundesliga/verletzte-und-gesperrte-spieler/",
-        "https://en.wikipedia.org/wiki/Janis_Blaswich",
-        "https://en.wikipedia.org/wiki/Xaver_Schlager",
-        "https://en.wikipedia.org/wiki/Frederik_J%C3%A4kel",
-        "https://en.wikipedia.org/wiki/Faik_Sakar",
-        "https://rbleipzig.com/en/news/rb-leipzig-squad-update-2026-27-season-team-news-injuries-suspensions",
-        "https://www.besoccer.com/team/injuries-suspensions/rb-leipzig",
-        "https://rbleipzig.com/en/news/rb-leipzig-squad-update-2025-26-season-team-news-injuries-suspensions",
-        "https://www.ligainsider.de/borussia-dortmund/14/",
-        "https://en.wikipedia.org/wiki/2026_Franz_Beckenbauer_Supercup",
-        "https://tippanalyse.de/bundesliga/borussia-dortmund/aufstellung/",
-        "https://en.wikipedia.org/wiki/Borussia_Dortmund_(women)",
-        "https://www.fotmob.com/matches/augsburg-vs-borussia-dortmund/2qk9kr",
-        "https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-12-spieltag-ausfalle-verletzungen-sperren-40258",
-        "https://www.wz.de/nrw/bvb-coach-kovac-gibt-verletzungsupdate-zu-karetsas_aid-159296419",
-        "https://wp.sport1.de/news/fussball/bundesliga/2026/11/wadenverletzung-bayer-im-jahresendspurt-ohne-andrich",
-        "https://www.sport1.de/news/fussball/bundesliga/2026/11/wadenverletzung-bayer-im-jahresendspurt-ohne-andrich",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_Bayer_04_Leverkusen_season",
-        "https://en.wikipedia.org/wiki/Lars_Bender",
-        "https://en.wikipedia.org/wiki/Bayer_04_Leverkusen_in_European_football",
-        "https://www.fussballdaten.de/news/verletzungsschock-sorgt-bayer-leverkusen-ueberraschende-wende/",
-        "https://www.vfb.de/",
-        "https://www.vfb.de/de/vfb/aktuell/neues/profis/2627/personalupdate-zu-jeff-chabot-und-finn-jeltsch/",
-        "https://en.wikipedia.org/wiki/VfB_Stuttgart_(women)",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_VfB_Stuttgart_season",
-        "https://www.wochenblatt-reporter.de/c-sport/vfb-stuttgart-vor-dem-wochenende-mit-personalfragen_a960679",
-        "https://www.90min.de/schock-in-stuttgart-fussballjahr-2026-fur-vfb-star-gelaufen",
-        "https://www.sportschau.de/regional/swr/swr-rueckschlag-fuer-den-vfb-stuttgart-abwehrchef-chabot-faellt-bis-jahresende-aus-100.html",
-        "https://www.t-online.de/sport/fussball/dfb-pokal/id_101504050/vfb-stuttgart-dfb-profi-angelo-stiller-faellt-vorerst-aus.html",
-        "https://de.soccerway.com/spieler/groiss-alexander/xnnMdH3Q/verletzungshistorie",
-        "https://www.wochenblatt-reporter.de/heidelberg/c-sport/sechs-ausfaelle-bei-hoffenheim-ilzer-will-trotzdem-in-freiburg-punkten_a962272",
-        "https://www.bundesliga.com/en/bundesliga/matchday",
-        "https://www.fussballnationalmannschaft.net/fussball-heute-bundesliga-freiburg-hoffenheim-uebertragung-123346679.html",
-        "https://www.wochenblatt-reporter.de/c-sport/sc-freiburg-hoffenheim-reist-mit-defensivproblemen-an_a962713",
-        "https://creativezone.whoscored.com/matches/1995499/preview/germany-bundesliga-2026-2027-freiburg-hoffenheim",
-        "https://www.weltfussball.de/wettbewerb/co12/deutschland-bundesliga/",
-        "https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-1bl100~team_id-3822.html",
-        "https://www.adac.de/news/bahn-baustellen-bis-2030/",
-        "https://www.inside-digital.de/stoerungen/deutsche-bahn-ausfaelle-und-stoerungen-wegen-baustellen-im-ueberblick",
-        "https://www.fussballtransfers.com/verein/1-fc-union-berlin/spielplan",
-        "https://www.footballtransfers.com/en/teams/de/union-berlin/fixtures-results",
-        "https://wettfreunde.net/bundesliga-tipps/union-berlin-hsv-tipp-ki-prognose-quoten-06-12-2026",
-        "https://magazin.comunio.de/fc-augsburg-1-fc-koeln-voraussichtliche-aufstellungen-4",
-        "https://dailysports.net/predictions/union-berlin-vs-hamburg-prediction-and-preview-for-the-bundesliga-matchday-12-fixture-05122026/",
-        "https://www.fotmob.com/matches/union-berlin-vs-augsburg/29lgzs",
-        "https://www.fotmob.com/fa/matches/union-berlin-vs-augsburg/29lgzs",
-        "https://stores.eintracht.de/tickets/",
-        "https://www.flashscore.de/news/fu-ball-bundesliga-live-spieltag-12-mit-bayern-dortmund/jcN78443/",
-        "https://radiofrankfurt.de/eintracht-gegen-bremen-wer-am-samstag-voraussichtlich-auf-dem-platz-steht/",
-        "https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-8-spieltag-ausfalle-verletzungen-sperren-39769",
-        "https://www.kicker.de/bundesliga/heimtabelle-auswaertstabelle",
-        "https://www.mainz.de/en/pressemeldungen/Mainz/2026/dezember/vollsperrung-am-mittelweg-im-stadtteil-mainz-finthen",
-        "https://www.sport1.de/news/fussball/bundesliga/2026/12/schwere-oberschenkelverletzung-mainz-laenger-ohne-potulski",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_2._Frauen-Bundesliga",
-        "https://www.rhein-zeitung.de/rheinland-pfalz/muskelverletzung-mainzer-potulski-faellt-laenger-aus_arid-4174508.html",
-        "https://ms-aktuell.de/welt/potulski-verletzung-mainz-01-12-2026/",
-        "https://ar.soccerway.com/jugador/posch-stefan/nsVWqZE2",
-        "https://www.sportschau.de/regional/wdr/wdr-der-sc-paderborn-glaubt-an-die-eigene-staerke-100.html",
-        "https://fcbinside.de/2026/12/04/verletzungsmisere-kompany-bleibt-entspannt-macht-spass-die-jungs-zu-entwickeln/",
-        "https://www.bundesliga.com/en/bundesliga/matchday/2026-2027/12/fc-bayern-muenchen-vs-sc-paderborn-07/liveticker",
-        "https://www.nw.de/sport/fussball/sc_paderborn_07/24464319_Nationalmannschaft-bis-Abstiegskampf-in-der-3.-Liga-So-laeuft-es-bei-den-SCP-Abgaengen.html",
-        "https://de.headtopics.com/news/companys-warnung-an-paderborn-keine-unterschatzung-trotz-90441766",
-        "https://de.soccerway.com/spieler/bauerle-anton/McXBgpo2/verletzungshistorie",
-        "https://de.soccerway.com/spieler/muller-ruben/W4vkYblT/verletzungshistorie",
-        "https://www.ligainsider.de/sc-freiburg/18/",
-        "https://en.wikipedia.org/wiki/Max_Rosenfelder",
-        "https://www.sport1.de/news/fussball/bundesliga/2026/10/fc-bayern-auch-pavlovic-faellt-wohl-in-freiburg-aus",
-        "https://en.wikipedia.org/wiki/2025%E2%80%9326_SC_Freiburg_season",
-        "https://www.besoccer.com/team/injuries-suspensions/sc-freiburg",
-        "https://www.sportsdunia.com/football-teams/sc-freiburg-injuries",
-        "https://de.soccerway.com/spieler/osterhage-patrick/fcTC5oNR/verletzungshistorie",
-        "https://sports.yahoo.com/soccer/articles/bundesliga-strugglers-union-berlin-sack-220409997.html",
-        "https://www.ctvnews.ca/sports/article/union-berlin-fires-mauro-lustrinelli-as-coach-after-poor-start-to-bundesliga/",
-        "https://en.wikipedia.org/wiki/Mauro_Lustrinelli",
-        "https://www.washingtonpost.com/sports/soccer/2026/11/28/union-berlin-coach-fired-lustrinelli/b002ab50-eb81-11f1-8db0-6f1e3c389e7c_story.html",
-        "https://www.t-online.de/sport/fussball/bundesliga/id_101551274/bundesliga-union-berlin-entlaesst-lustrinelli-heldt-geht-nach-saison.html",
-        "https://www.bundesliga.com/en/bundesliga/news/union-berlin-dismiss-head-coach-mauro-lustrinelli-40198",
-        "https://en.wikipedia.org/wiki/2023%E2%80%9324_1._FC_Union_Berlin_season",
-        "https://en.wikipedia.org/wiki/2024%E2%80%9325_1._FC_Union_Berlin_season"
-      ],
-      "model": "claude-haiku-4-5",
-      "fetchedAt": "2026-12-04T16:24:59.585Z"
-    },
-    "Union Berlin|Hamburg": {
-      "context": {
-        "homeTeam": "Union Berlin",
-        "awayTeam": "Hamburg",
-        "foundAnything": true,
-        "summary": "Union Berlin entlässt Coach Mauro Lustrinelli und muss mit erheblichen Personalausfällen antreten, insbesondere in der Defensive. Hamburg hat ebenfalls mit mehreren wichtigen Ausfällen zu kämpfen, besonders im Sturm.",
-        "keyFactors": [
-          {
-            "team": "home",
-            "category": "manager",
-            "subject": "Mauro Lustrinelli",
-            "role": "coach",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Coach entlassen, nur ein Sieg in ersten 11 Bundesliga-Spielen",
-            "source": "https://www.bundesliga.com/en/bundesliga/news/union-berlin-dismiss-head-coach-mauro-lustrinelli-40198"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Stanley Nsoki",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Abwesend zum 1. Dezember",
-            "source": "https://dailysports.net/predictions/union-berlin-vs-hamburg-prediction-and-preview-for-the-bundesliga-matchday-12-fixture-05122026/"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Andrik Markgraf",
-            "role": "defender",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Abwesend zum 1. Dezember",
-            "source": "https://dailysports.net/predictions/union-berlin-vs-hamburg-prediction-and-preview-for-the-bundesliga-matchday-12-fixture-05122026/"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Josip Juranović",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Abwesend zum 1. Dezember",
-            "source": "https://dailysports.net/predictions/union-berlin-vs-hamburg-prediction-and-preview-for-the-bundesliga-matchday-12-fixture-05122026/"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Robert Skov",
-            "role": "midfielder",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Abwesend zum 1. Dezember, wichtige Stütze",
-            "source": "https://dailysports.net/predictions/union-berlin-vs-hamburg-prediction-and-preview-for-the-bundesliga-matchday-12-fixture-05122026/"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Livan Burcu",
-            "role": "defender",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Abwesend zum 1. Dezember",
-            "source": "https://dailysports.net/predictions/union-berlin-vs-hamburg-prediction-and-preview-for-the-bundesliga-matchday-12-fixture-05122026/"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Ilyas Ansah",
-            "role": "midfielder",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Abwesend zum 1. Dezember",
-            "source": "https://dailysports.net/predictions/union-berlin-vs-hamburg-prediction-and-preview-for-the-bundesliga-matchday-12-fixture-05122026/"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Felix Uduokhai",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Abwesend zum 1. Dezember",
-            "source": "https://dailysports.net/predictions/union-berlin-vs-hamburg-prediction-and-preview-for-the-bundesliga-matchday-12-fixture-05122026/"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Rani Khedira",
-            "role": "midfielder",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "reported",
-            "note": "Wichtige Stütze, derzeit ausfallend",
-            "source": "https://wettfreunde.net/bundesliga-tipps/union-berlin-hsv-tipp-ki-prognose-quoten-06-12-2026"
-          },
-          {
-            "team": "home",
-            "category": "absence",
-            "subject": "Yussuf Poulsen",
-            "role": "forward",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "reported",
-            "note": "Blessur, schmerzhafter Ausfall in der Offensive",
-            "source": "https://wettfreunde.net/bundesliga-tipps/union-berlin-hsv-tipp-ki-prognose-quoten-06-12-2026"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Nadir",
-            "role": "midfielder",
-            "importance": "regular",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Muskelverletzung",
-            "source": "https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-12-spieltag-ausfalle-verletzungen-sperren-40258"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Poulsen",
-            "role": "forward",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Faszienverletzung, erfahrener Stürmer",
-            "source": "https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-12-spieltag-ausfalle-verletzungen-sperren-40258"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Remberg",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Kreuzbandriss",
-            "source": "https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-12-spieltag-ausfalle-verletzungen-sperren-40258"
-          },
-          {
-            "team": "away",
-            "category": "absence",
-            "subject": "Muheim",
-            "role": "defender",
-            "importance": "key",
-            "direction": "weakens",
-            "certainty": "confirmed",
-            "note": "Wadenverletzung",
-            "source": "https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-12-spieltag-ausfalle-verletzungen-sperren-40258"
-          }
-        ]
-      },
-      "sources": [
-        "https://www.bundesliga.com/en/bundesliga/news/union-berlin-dismiss-head-coach-mauro-lustrinelli-40198",
-        "https://dailysports.net/predictions/union-berlin-vs-hamburg-prediction-and-preview-for-the-bundesliga-matchday-12-fixture-05122026/",
-        "https://wettfreunde.net/bundesliga-tipps/union-berlin-hsv-tipp-ki-prognose-quoten-06-12-2026",
-        "https://www.bundesliga.com/de/bundesliga/news/voraussichtliche-aufstellungen-12-spieltag-ausfalle-verletzungen-sperren-40258"
-      ],
-      "model": "claude-haiku-4-5",
-      "fetchedAt": "2026-12-04T16:24:59.585Z"
+      "fetchedAt": "2026-12-18T16:24:06.847Z"
     }
   },
-  "failures": {
-    "Ein Frankfurt|Werder Bremen": "Antwort kam zurueck, war aber keiner Partie zuzuordnen -- das Modell nannte \"Eintracht Frankfurt vs SV Werder Bremen\", \"FC Schalke 04 vs Borussia Dortmund\", \"SV Elversberg vs VfB Stuttgart\". Block 3: 3 Antworten auf 3 Partien, 0 zugeordnet. Verdacht: Namensnormalisierung, nicht die Recherche.",
-    "Schalke 04|Dortmund": "Antwort kam zurueck, war aber keiner Partie zuzuordnen -- das Modell nannte \"Eintracht Frankfurt vs SV Werder Bremen\", \"FC Schalke 04 vs Borussia Dortmund\", \"SV Elversberg vs VfB Stuttgart\". Block 3: 3 Antworten auf 3 Partien, 0 zugeordnet. Verdacht: Namensnormalisierung, nicht die Recherche.",
-    "Elversberg|Stuttgart": "Antwort kam zurueck, war aber keiner Partie zuzuordnen -- das Modell nannte \"Eintracht Frankfurt vs SV Werder Bremen\", \"FC Schalke 04 vs Borussia Dortmund\", \"SV Elversberg vs VfB Stuttgart\". Block 3: 3 Antworten auf 3 Partien, 0 zugeordnet. Verdacht: Namensnormalisierung, nicht die Recherche."
-  },
   "usage": {
-    "inputTokens": 240408,
-    "outputTokens": 14950,
-    "webSearches": 13,
-    "costUsd": 0.445158,
+    "inputTokens": 228847,
+    "outputTokens": 9971,
+    "webSearches": 11,
+    "costUsd": 0.388702,
     "searchErrors": [],
-    "researchChars": 12665,
+    "researchChars": 7276,
     "matching": {
       "blocks": [
         {
@@ -999,29 +815,10 @@
           "block": 3,
           "requested": 3,
           "returned": 3,
-          "matched": 0
+          "matched": 3
         }
       ],
-      "unmatched": [
-        {
-          "block": 3,
-          "homeTeam": "Eintracht Frankfurt",
-          "awayTeam": "SV Werder Bremen",
-          "keyFactorCount": 8
-        },
-        {
-          "block": 3,
-          "homeTeam": "FC Schalke 04",
-          "awayTeam": "Borussia Dortmund",
-          "keyFactorCount": 12
-        },
-        {
-          "block": 3,
-          "homeTeam": "SV Elversberg",
-          "awayTeam": "VfB Stuttgart",
-          "keyFactorCount": 7
-        }
-      ]
+      "unmatched": []
     }
   },
   "research": {

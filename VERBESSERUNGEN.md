@@ -93,9 +93,8 @@ Seit dem 18.11. gibt es dafür `MODEL_LOGIC_VERSION` (Punkt 8): im selben Commit
 Das ist dann ein echter Schnitt im Log, also eine bewusste Entscheidung mitten in der Saison.
 Deshalb zur nächsten Saison.
 
-`Promise.all` in `refreshResults.ts` ist geblieben. Scheitert der xG-Teil, liegt die neue CSV
-lokal schon auf der Platte. Im Workflow ist das harmlos (kein Commit), lokal sagt die
-Abbruchmeldung es dazu.
+Seit dem 27.12.2026 bleibt nach einem gescheiterten Abruf auch lokal kein halber Stand mehr
+liegen: `refreshSeasonData` setzt Ergebnisse und xG dann auf den Stand von vorher zurück.
 
 ### 6. Die Formkurve ist ungeklammert und größer als der geklammerte LLM-Layer [eingefroren]
 
@@ -450,6 +449,43 @@ das Torniveau anzuheben, macht F2a in der Bundesliga messbar besser, und selbst 
 nur +0,0005 zu holen. Ein späterer Kandidat übernimmt F2a deshalb mit ρ = −0,21 und lässt das Niveau
 in Ruhe. Der Rückstand auf den Markt bei Über/Unter hat eine andere Ursache.
 
+### 23. Der Spielkontext: nach der Saison entscheiden, ob und wie er bleibt [eingefroren]
+
+`src/llm/matchContext.ts`, `src/llm/factMapping.ts`
+
+**Stand 27.12.2026**, Spieltag 11 bis 14, 33 Partien mit Kontext: RPS 0,2128 ohne und 0,2134 mit
+Kontext. Der Unterschied von 0,0007 zuungunsten des Kontexts [−0,0022; +0,0036] ist kein messbarer
+Effekt. 33 Partien sagen wenig, ein Gewinn von 0,005 liegt aber schon außerhalb des Intervalls. Bis
+zum Saisonende werden es rund 210 Partien, und das Intervall schrumpft auf etwa ±0,0011.
+
+**Was an der Eingabe auffällt:**
+- **`confirmed` heißt nicht, was es soll.** Laut Prompt steht es für Vereinsmeldungen und bestätigte
+  Aufstellungen. Von den 190 so markierten Fakten der Spieltage 10 bis 14 kamen 41 von Vereins- oder
+  Ligaseiten, 60 von flashscore.de und einige von Tippseiten.
+- **Der Anteil von `reported` kippt je Spieltag,** von 0 bis 74 %. Weil `reported` mit 0,25 dämpft,
+  schwankt die Stärke des Layers mit (SAISONBETRIEB.md, „Beobachten“, Punkt 4).
+- **Falsche Fakten kamen von Tippseiten.** An Spieltag 12 stand Poulsen vom HSV auch bei Union
+  (wettfreunde.net), an Spieltag 13 ein „Florian Medina“ neben Facundo Medina bei Leverkusen
+  (buli-tipphilfe.de).
+- **„Keine Ausfälle“ wurde zur Stärkung,** bei Paderborn an Spieltag 12, mit der höchsten
+  Wichtigkeit.
+- **Die Klammer ±0,15 greift nie.** Die größte Korrektur war 0,109.
+
+**Im Sommer 2027 zu entscheiden:**
+1. **Bleibt der Layer?** Die Regel dafür festlegen, bevor die Saison ausgewertet wird.
+2. **Rang der Quelle statt Selbsteinschätzung des LLM.** Verein, Liga, Redaktion oder Tippseite lässt
+   sich im Code aus der Adresse lesen. Die beiden falschen Fakten oben wären damit aufgefallen.
+3. **„Keine Ausfälle“ verwerfen,** es ist kein Fakt über einen Spieler.
+
+**Was keine gute Regel wäre:**
+- **Gleicher Name bei zwei Mannschaften gleich erfunden.** Højlund stand an Spieltag 13 bei Schalke
+  und bei Frankfurt, und beides stimmt: zwei Spieler, zwei Verletzungen.
+- **Eine Obergrenze je Mannschaft.** Die langen Ausfalllisten der Bayern an Spieltag 12 bis 14 waren
+  im Kern echt.
+
+**Warum nicht jetzt:** Prompt, Zuordnung und Gewichte gehören zum Hash. Jede Änderung mitten in der
+Saison teilt das Vorwärts-Log, und keine der beiden Hälften reicht dann für eine Antwort.
+
 ---
 
 ## Abgeschlossen
@@ -546,6 +582,23 @@ eingetragen. FotMob wird nur noch gefragt, wenn danach etwas fehlt. Das Feld hei
 `xgFilled` (`nachtrag`, `fotmob`) statt `xgLagFilled`. Abgebrochen wird wie bisher, nur
 nennt die Meldung jetzt die Partien und liefert die Zeilen für die Datei. Ablauf in
 SAISONBETRIEB.md, „xG von Hand nachtragen“.
+
+**Nachtrag 27.12.2026.** Vom 12. bis 26.12. war wieder jeder Ergebnislauf rot, und Spieltag 13
+und 14 fehlten, obwohl football-data ihr xG längst hatte. Seitdem:
+- **Eine Quelle mehr.** football-data füllt Lücken aus den Spalten `HxG` und `AxG`, nach dem
+  Nachtrag von Hand und vor FotMob (`src/data/footballDataXg.ts`). Bis Spieltag 14 sind dort
+  alle 126 Partien belegt.
+- **Warten statt abbrechen.** Eine neue Partie ohne xG bleibt allein draußen (Feld `held`),
+  die übrigen kommen rein. Abgebrochen wird nur noch, wenn ein Ergebnis im Bestand kein xG hat.
+- **Ein Alarm, der etwas heißt.** `npm run datenstand-check` wird rot, sobald vor der nächsten
+  Recherche keine automatische Lieferung mehr zu erwarten ist (`src/data/datenstand.ts`).
+- **Wenn Understat zurückkehrt,** ersetzt es nur Partien, die es mit xG führt. Vorher flog
+  zuerst die ganze Saison heraus, und ein leeres Feld wäre zur 0 geworden.
+- **Durchgespielt** wird der ganze Abruf jetzt in selfCheck, in einem Wegwerfverzeichnis mit
+  erfundenen Antworten der Quellen (`src/scripts/refreshProbe.ts`). Darunter ist auch der Weg
+  „Understat antwortet, hängt aber hinterher“, der oben offen blieb.
+
+Ablauf und Schaden an Spieltag 14: SAISONBETRIEB.md, „Fehlt ein Ergebnis?“ und „Vorgefallen“.
 
 ### 4 und 8 (Stufe 1). Hash-Anker: der Hash sieht mehr, ohne dass das Log geschnitten wird
 

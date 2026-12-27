@@ -1,5 +1,9 @@
 // Buchmacher-Schlussquoten der LAUFENDEN Saison nachladen -- ausschliesslich als MASSSTAB.
 //
+// Dieselbe Datei traegt seit 2026/27 auch xG (Spalten HxG und AxG). Der Merge unten uebernimmt
+// alle Spalten, also auch diese; gelesen werden sie in footballDataXg.ts. Deshalb laeuft dieser
+// Abruf in refreshResults.ts seit dem 27.12.2026 VOR der xG-Pruefung, nicht danach.
+//
 // Warum das noetig ist: die Ergebnisse der laufenden Saison kommen aus OpenLigaDB, weil die
 // dort binnen einer Stunde nach Abpfiff stehen. OpenLigaDB kennt aber keine Quoten. Die
 // Saisondatei der laufenden Saison hatte deshalb genau sieben Spalten, und
@@ -73,11 +77,19 @@ export interface MarketMergeResult {
   rows: Record<string, string>[];
 }
 
+export interface MarketMergeOptions {
+  // false = nur Zeilen ergaenzen, die es lokal schon gibt. Fuer "npm run refresh-market", das
+  // allein laeuft: eine neue Zeile braechte ein Ergebnis ohne sein xG ins Repo, und genau das
+  // haelt refreshResults.ts zurueck (VERBESSERUNGEN.md, Punkt 2).
+  addMissing?: boolean;
+}
+
 // Getrennt von der Netzwerkseite, damit sie pruefbar ist: diese Funktion schreibt die
 // Saisondatei neu, und das ist der einzige gefaehrliche Schritt am ganzen Abruf.
 export function mergeMarketRows(
   filePath: string,
-  fetched: Record<string, string>[]
+  fetched: Record<string, string>[],
+  { addMissing = true }: MarketMergeOptions = {}
 ): MarketMergeResult {
   const existing: Record<string, string>[] = existsSync(filePath)
     ? parse(readFileSync(filePath, "utf-8"), { columns: true, skip_empty_lines: true, bom: true })
@@ -100,6 +112,7 @@ export function mergeMarketRows(
   for (const row of fetched) {
     const key = matchKey(row);
     const local = existingByKey.get(key);
+    if (!local && !addMissing) continue;
     if (local) updatedRows++;
     else addedRows++;
     existingByKey.delete(key);
@@ -125,7 +138,10 @@ export function mergeMarketRows(
   return { updatedRows, addedRows, rows };
 }
 
-export async function refreshMarketOdds(season: string): Promise<MarketRefreshSummary> {
+export async function refreshMarketOdds(
+  season: string,
+  options: MarketMergeOptions = {}
+): Promise<MarketRefreshSummary> {
   const empty: MarketRefreshSummary = {
     season,
     reachable: true,
@@ -168,7 +184,7 @@ export async function refreshMarketOdds(season: string): Promise<MarketRefreshSu
   if (usable.length === 0) return empty;
 
   const filePath = join(DATA_DIR, `D1_${seasonToFilenameSuffix(season)}.csv`);
-  const merged = mergeMarketRows(filePath, usable);
+  const merged = mergeMarketRows(filePath, usable, options);
 
   return {
     season,

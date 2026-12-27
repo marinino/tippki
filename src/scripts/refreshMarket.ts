@@ -6,6 +6,9 @@
 // Nach dem Spieltag laufen lassen, vor "npm run forward-eval". Die Quoten kommen bei
 // football-data mit ein bis drei Tagen Verzug -- wer direkt nach Abpfiff abruft, bekommt die
 // Spiele des Spieltags noch nicht.
+//
+// Ergaenzt nur Partien, deren Ergebnis schon im Repo steht. Neue Ergebnisse bringt allein
+// "npm run refresh" herein, denn nur dort wird geprueft, ob ihr xG da ist.
 
 import { deriveSeasonFromDate } from "../data/loadMatches";
 import { refreshMarketOdds } from "../data/refreshMarketOdds";
@@ -17,7 +20,7 @@ function flag(name: string): string | undefined {
 
 const season = flag("season") ?? deriveSeasonFromDate(new Date());
 
-const summary = await refreshMarketOdds(season);
+const summary = await refreshMarketOdds(season, { addMissing: false });
 
 // Nicht erreichbar ist eine Stoerung, aber keine, fuer die der Lauf rot werden soll: sonst
 // bleiben Spielplan und Ergebnisse uncommittet und die Pruefungen dahinter laufen nicht. Die
@@ -43,8 +46,14 @@ if (!summary.published) {
 
 console.log(
   `Saison ${season}: ${summary.fetchedRows} Spiele von football-data, ` +
-    `${summary.updatedRows} bestehende Zeilen ergaenzt, ${summary.addedRows} neu angelegt.`
+    `${summary.updatedRows} bestehende Zeilen ergaenzt.`
 );
+if (summary.updatedRows < summary.fetchedRows) {
+  console.log(
+    `${summary.fetchedRows - summary.updatedRows} Spiel(e) stehen noch nicht im Repo und bleiben aussen vor; ` +
+      `"npm run refresh" holt sie samt xG.`
+  );
+}
 console.log(
   `Mit Schlussquote: Pinnacle ${summary.withPinnacleClose}, Marktmittel ${summary.withAverageClose}.`
 );
