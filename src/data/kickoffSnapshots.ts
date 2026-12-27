@@ -53,9 +53,11 @@ export interface KickoffSnapshot {
 
 const SNAPSHOT_PATH = join(process.cwd(), "data", "kickoff_snapshots.jsonl");
 
-export function readKickoffSnapshots(path: string = SNAPSHOT_PATH): KickoffSnapshot[] {
-  if (!existsSync(path)) return [];
-  return readFileSync(path, "utf-8")
+// Der Pfad ist absichtlich kein Parameter. Sonst erkennt der Bau der App (ab Next 16.5) nicht
+// mehr, was gelesen wird, und packt das ganze Projekt in die Route /api/predictions.
+export function readKickoffSnapshots(): KickoffSnapshot[] {
+  if (!existsSync(SNAPSHOT_PATH)) return [];
+  return readFileSync(SNAPSHOT_PATH, "utf-8")
     .split("\n")
     .filter((line) => line.trim())
     .flatMap((line) => {
@@ -68,8 +70,8 @@ export function readKickoffSnapshots(path: string = SNAPSHOT_PATH): KickoffSnaps
     });
 }
 
-export function appendKickoffSnapshot(snapshot: KickoffSnapshot, path: string = SNAPSHOT_PATH): void {
-  appendFileSync(path, JSON.stringify(snapshot) + "\n");
+export function appendKickoffSnapshot(snapshot: KickoffSnapshot): void {
+  appendFileSync(SNAPSHOT_PATH, JSON.stringify(snapshot) + "\n");
 }
 
 export function snapshotKey(s: { season: string; homeTeam: string; awayTeam: string; kickoff: string }): string {
