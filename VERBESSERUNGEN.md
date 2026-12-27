@@ -396,7 +396,7 @@ p^(1/T) · q^(1−1/T). Mit gleichverteiltem q ist das die alte Temperatur, self
 Teil des Kandidaten 2027/28 (MESSLAUF.md, Messplan 2), dort T = 1,25. Live ab Spieltag 11
 (SAISONBETRIEB.md, „Umstellung ab Spieltag 11“). Bis Spieltag 10 bleibt die alte Temperatur.
 
-### 22. Dixon-Coles überschätzt das 0:0, und das richtige ρ hängt an der Liga [offen]
+### 22. Dixon-Coles überschätzt das 0:0, und das richtige ρ hängt an der Liga [bestätigt, eingefroren]
 
 `src/model/scoreMatrix.ts` (`dixonColesTau`, `DEFAULT_RHO`)
 
@@ -421,8 +421,8 @@ liga-eigenen 1:0-Raten zugleich trifft. Danach auf frischen Daten prüfen. Nicht
 Kandidaten 2027/28, der ρ = −0,15 behält. Die Basis steht seit dem 19.11.: `npm run ligen`,
 Regeln in MESSLAUF.md, Abschnitt „Mehrliga-Messbasis“.
 
-**Stand 09.12.2026: Messplan 3, Teil A gerechnet** (MESSLAUF.md, `npm run matrixform`, nur
-Entwicklung, Holdout zu):
+**Stand 09.12.2026: Messplan 3 gerechnet**, Teil A auf der Entwicklung (`npm run matrixform`),
+Teil B auf dem Holdout der vier anderen Ligen (`npm run matrixform-teil-b`). Alles in MESSLAUF.md:
 
 - Gewählt ist **Dixon-Coles ohne Eingriff ins 0:0** (F2a). Die Korrektur bleibt für 1:0, 0:1 und
   1:1, mit ρ je Liga (Bundesliga −0,21, sonst −0,04 bis −0,08).
@@ -436,9 +436,14 @@ Entwicklung, Holdout zu):
   voraus, gefallen sind 3,05 (MESSLAUF.md, Nächste Fragen, Punkt 5). Über das Niveau hinaus
   bleiben in der Bundesliga +0,0008 (nicht signifikant), über fünf Ligen +0,0022\*\*. Das 0:0
   selbst richtet dagegen die Matrixform: Die Anhebung allein senkt es nur von 7,2 auf 6,9 %.
-- Teil B ist am 09.12. festgelegt (MESSLAUF.md, „Teil B: der festgelegte Plan“): die vier
-  anderen Ligen, Holdout 2023–25, F2a mit den eingefrorenen ρ gegen den Kandidaten,
-  `npm run matrixform-teil-b`.
+- **Teil B bestätigt das** (09.12., `npm run matrixform-teil-b`). Gerechnet wurde auf dem
+  Holdout 2023–25 der vier anderen Ligen, 4.338 Spiele.
+  - Exaktes Ergebnis: +0,0030\*\*, einseitig p = 0,002, in allen vier Ligen positiv.
+  - 1X2 und RPS sind nicht schlechter.
+  - Das 0:0 liegt dort bei 7,3 statt 8,8 %, beobachtet sind 6,5 %.
+- Umgestellt wird nichts. Der Kandidat 2027/28 behält ρ = −0,15.
+- Ein späterer Kandidat kann F2a übernehmen. Dafür braucht es einen eigenen Messplan für das ρ der
+  Bundesliga und das Torniveau (MESSLAUF.md, Nächste Fragen, Punkt 5).
 
 ---
 

@@ -285,6 +285,10 @@ Eingerichtet am **19.11.2026**.
   Vorwärtssaison sind auch mit Plan gesperrt, selfCheck prüft beides.
 - **Einmal je Frage.** Wer nach einem Holdout-Lauf an derselben Frage weiterdreht, hat danach
   keinen Holdout mehr.
+- **Bisher geöffnet:** am 09.12.2026 für Messplan 3, Teil B, in Premier League, La Liga,
+  Serie A und Ligue 1, alle drei Saisons. Gezeigt hat der Lauf nur die vier Ecken der
+  Ergebnismatrix, die Remis und das Torniveau. Ergebnisse wie 2:1 oder 2:2 blieben ungesehen
+  (Nächste Fragen, Punkt 6).
 - **Die Bundesliga-Testsaisons gehören Messplan 2.** Sie laufen über `npm run kandidat` und
   nicht über diese Basis.
 - **Messlatte:**
@@ -338,7 +342,8 @@ entscheidet nur auf der Bundesliga):
 ## Nächste Fragen für diese Basis (noch nicht festgelegt)
 
 1. Eine Matrixform, die das 0:0 getrennt behandelt (VERBESSERUNGEN.md, Punkt 22). Seit dem
-   09.12.2026 festgelegt als Messplan 3, siehe unten.
+   09.12.2026 festgelegt als Messplan 3, siehe unten. Am selben Tag auf dem Holdout der vier
+   anderen Ligen bestätigt: Dixon-Coles ohne Eingriff ins 0:0 (F2a).
 2. Der Endspurt-Effekt auf die Torsumme (RECHERCHE.md, Abschnitt 5).
 3. Torschuss-Form zusätzlich zur xG-Form in der Bundesliga.
 4. xG für die vier anderen Ligen (Understat), damit Fit-Ziel und Form dort dieselben sind wie in
@@ -640,3 +645,53 @@ wurden committet, bevor der Holdout aufging.
   - In beiden Fällen ist der Holdout der vier Ligen für diese Frage verbraucht. An F2a wird auf
     ihm nicht weitergedreht.
 - **Lauf:** `npm run matrixform-teil-b`, genau einmal.
+
+## Ergebnis Teil B (Lauf vom 09.12.2026)
+
+Gerechnet einmal mit `npm run matrixform-teil-b`, auf dem Stand von Commit 0a77190. Vor dem
+Öffnen hat der Lauf die eingefrorenen ρ in allen vier Ligen aus Teil A nachgerechnet. Bewertet
+hat er 4.338 von 4.338 Spielen, alle mit Marktmittel.
+
+**F2a ist bestätigt.**
+
+| F0 minus F2a, positiv = F2a besser | Premier League | La Liga | Serie A | Ligue 1 | alle vier |
+|---|---|---|---|---|---|
+| exaktes Ergebnis (primär) | +0,0027 | +0,0055\* | +0,0023 | +0,0013 | +0,0030\*\* [+0,0009; +0,0052] |
+| 1X2-LogLoss (Ausschluss) | −0,0006 | −0,0005 | −0,0023 | +0,0016 | −0,0006 [−0,0019; +0,0008] |
+| RPS (Ausschluss) | −0,0000 | −0,0000 | −0,0002 | +0,0002 | −0,0000 [−0,0001; +0,0001] |
+| innerhalb des Ausgangs | +0,0032 | +0,0060\*\* | +0,0047\*\* | −0,0003 | +0,0036\*\* |
+| Über/Unter 2,5 | +0,0002\* | −0,0000 | −0,0001 | +0,0002 | +0,0001 |
+| beide treffen | −0,0007\*\* | −0,0020\*\* | −0,0001 | −0,0002 | −0,0008\*\* |
+
+- Punkt 1 ist erfüllt: +0,0030 mit einseitigem p = 0,002. Der Gewinn ist etwas größer als auf
+  der Entwicklung (+0,0025) und in allen vier Ligen positiv.
+- Punkt 2 greift nicht: 1X2-LogLoss −0,0006 (p = 0,41), RPS ±0,0000 (p = 0,83).
+- Der Gewinn liegt wie in Teil A innerhalb des Ausgangs (+0,0036\*\*).
+
+**Kalibrierung, alle vier Ligen**, Anteil der Spiele in %:
+
+| | beobachtet | F0 | F2a |
+|---|---|---|---|
+| 0:0 | 6,5 | 8,8 | 7,3 |
+| 1:0 | 9,9 | 8,5 | 9,5 |
+| 0:1 | 7,3 | 6,8 | 7,7 |
+| 1:1 | 12,2 | 12,5 | 11,9 |
+| Remis | 25,7 | 26,7 | 24,8 |
+| 0:0 unter den Remis | 25,2 | 32,8 | 29,5 |
+| Tore je Spiel | 2,75 | 2,70 | 2,71 |
+
+**Was das heißt:**
+
+- Dixon-Coles soll 1:0, 0:1 und 1:1 korrigieren, das 0:0 aber in Ruhe lassen. Das hält auf
+  frischen Daten.
+- Das 0:0 bleibt auch mit F2a leicht überschätzt (7,3 gegen 6,5 %), aber deutlich weniger als
+  mit F0 (8,8 %).
+- Remis sagt F2a auf dem Holdout etwas zu selten voraus (24,8 gegen 25,7 %), F0 etwas zu oft
+  (26,7 %). Im 1X2 liegen beide gleichauf.
+- „Beide treffen“ wird wie in Teil A etwas schlechter (−0,0008\*\*). Das gehört zu Punkt 6 der
+  Nächsten Fragen.
+- Für die Bundesliga ist damit nichts nachgewiesen, dort fehlen frische Spiele. Ein späterer
+  Kandidat kann F2a übernehmen. Dafür braucht es einen eigenen Messplan, der das ρ der
+  Bundesliga zusammen mit dem Torniveau schätzt (Nächste Fragen, Punkt 5).
+- Am Kandidaten 2027/28 ändert das nichts.
+- Der Holdout der vier Ligen ist für diese Frage verbraucht.
