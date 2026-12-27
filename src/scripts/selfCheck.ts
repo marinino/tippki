@@ -4590,6 +4590,11 @@ section("Torniveau (Messplan 4)", () => {
   for (const h of LEVEL_HALF_LIVES) {
     check(() => assert.deepStrictEqual(levelWeights(train, h), exponentialTimeWeights(train, h), `Gewichte bei H = ${h}`));
   }
+  // Auch wenn das juengste Spiel nicht hinten steht. Sonst bekaeme alles danach volles Gewicht.
+  const backwards = [...train].reverse();
+  check(() =>
+    assert.deepStrictEqual(levelWeights(backwards, 500), exponentialTimeWeights(backwards, 500), "die Gewichte haengen an der Reihenfolge der Spiele")
+  );
   const fitWeights = exponentialTimeWeights(train, 500);
   let weightedGoals = 0;
   let weightedXg = 0;
