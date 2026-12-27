@@ -293,22 +293,32 @@ export interface RefreshSummary {
   footballDataError?: string;
 }
 
+// Die beiden Dateien werden unten einzeln gemerkt und nicht ueber eine Liste von Pfaden. Ueber
+// eine Liste erkennt der Bau der App nicht mehr, was gelesen wird, und packt vorsichtshalber das
+// ganze Projekt in die Route /api/refresh.
+function contentOf(path: string): Buffer | null {
+  return existsSync(path) ? readFileSync(path) : null;
+}
+
+function restore(path: string, content: Buffer | null): void {
+  if (content === null) rmSync(path, { force: true });
+  else writeFileSync(path, content);
+}
+
 // Holt Ergebnisse, xG und Schlussquoten der Saison.
 //
 // Hinterlaesst nie einen halben Stand: bricht der Lauf ab, stehen CSV und xG wieder so da wie
 // vorher. Bis zum 27.12.2026 blieben sie halb geschrieben liegen, und jeder Aufrufer musste
 // selbst daran denken, das nicht zu committen.
 export async function refreshSeasonData(season: string): Promise<RefreshSummary> {
-  const files = [seasonCsvPath(season), XG_PATH];
-  const contents = files.map((path) => (existsSync(path) ? readFileSync(path) : null));
+  const csvPath = seasonCsvPath(season);
+  const csvBefore = contentOf(csvPath);
+  const xgBefore = contentOf(XG_PATH);
   try {
     return await refreshFiles(season);
   } catch (err) {
-    files.forEach((path, i) => {
-      const content = contents[i];
-      if (content === null) rmSync(path, { force: true });
-      else writeFileSync(path, content);
-    });
+    restore(csvPath, csvBefore);
+    restore(XG_PATH, xgBefore);
     clearMatchCache();
     throw err;
   }
