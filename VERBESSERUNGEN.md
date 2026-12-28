@@ -435,6 +435,9 @@ das Torniveau anzuheben, macht F2a in der Bundesliga messbar besser, und selbst 
 nur +0,0005 zu holen. Ein späterer Kandidat übernimmt F2a deshalb mit ρ = −0,21 und lässt das Niveau
 in Ruhe. Der Rückstand auf den Markt bei Über/Unter hat eine andere Ursache.
 
+Die hier genannten Befehle `matrixform`, `matrixform-teil-b` und `torniveau` liegen seit dem
+27.12.2026 nicht mehr im Projekt. Zurückholen lässt sich der Code aus Commit `237276c`.
+
 ### 23. Der Spielkontext: nach der Saison entscheiden, ob und wie er bleibt [eingefroren]
 
 `src/llm/matchContext.ts`, `src/llm/factMapping.ts`

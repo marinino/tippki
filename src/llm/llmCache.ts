@@ -1,8 +1,8 @@
-// Cache fuer die LLM-Recherche, nach dem Vorbild von data/odds_cache.json.
+// Cache fuer die LLM-Recherche (data/llm_context_cache.json).
 //
 // Nie automatisch bei einem Seitenaufruf: ein Refresh kostet gemessen rund 0,37 $ (neun
 // Partien auf claude-haiku-4-5 mit Websuche), und ein Seitenaufruf darf kein Geld
-// verbrennen. Genau dieselbe Begruendung wie beim Quoten-Cache.
+// verbrennen.
 
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { join } from "path";
